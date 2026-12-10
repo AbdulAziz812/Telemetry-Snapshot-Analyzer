@@ -12,7 +12,7 @@ You need Node 18 or newer. There are no dependencies to install.
 
 ```
 npm start              # http://localhost:5173
-npm test               # 28 tests: every rule, alarms, calculations, AI summary and coverage
+npm test               # 37 tests: every rule, alarms, calculations, operator view, AI summary and coverage
 npm run check:secrets  # run before every push
 ```
 
@@ -24,20 +24,17 @@ The dashboard works without the AI.
 
 | Section | What it shows |
 |---|---|
-| Header | Site name and code (from the JSON), classification, update time, flagged and alarm counts, **Load new JSON**, **Reset to sample** |
-| KPIs | Power now, generator share, battery runtime, fuel level, solar strings |
-| AI operator brief | Healthy / Needs attention / Do not trust, with a coverage check |
-| Site & communication | Comms, data missing, nodes, SIM state (from the alarms), physical sensors |
-| Power source & runtimes | Current source, today's runtime bar, outages, generator state |
-| DC bus & solar | Voltages, currents, temperatures, solar, DU currents, tenant modules, battery strings |
-| Fuel | Level ring (flagged levels are not drawn), temperature, consumption, refill and theft |
+| Header | Site name and code (from the JSON), classification, **issues to verify**, **active alarms**, **Load new JSON**, **Reset to sample** |
+| Status banner | One sentence about the whole site, e.g. "Running on solar + battery — mains failed 13h 35m ago (AC Supply Failure)." |
+| Headline cards | What powers the site? · Is the battery holding? · How much fuel is left? · Any active alarms? |
+| Detail cards | Mains · Generator · Solar · DC bus · Comms and nodes · Security sensors |
 | Active alarms | Any number of rows: id, type, start, duration, severity, threshold, status |
-| Data analytics | 4 metrics with formula, source fields and a cross-check against reported values |
-| Data quality | Every flagged value with status, reason and rule, worst first |
-| View raw JSON | Collapsed; the payload as received, sensitive fields removed |
+| AI operator brief *(folded)* | Healthy / Needs attention / Do not trust, with a coverage check |
+| Data quality *(folded)* | Every flagged value with status, reason and rule, worst first |
+| Data analytics *(folded)* | 4 metrics with formula, source fields and a cross-check |
+| View raw JSON *(folded)* | The payload as received, sensitive fields removed |
 
-Each value has one of these statuses, always shown as **icon + text + colour**:
-**OK**, **Invalid**, **Don't trust** (node offline), **Suspicious**, **Stale**, **Unknown code**, **No data**.
+Every card has the same parts: a question, a big answer, one line saying what it means, a few supporting rows, and a state shown as **icon + text + colour**: **OK**, **Verify**, **No data** or **Attention**. Data quality keeps the detailed statuses (**Invalid**, **Don't trust**, **Suspicious**, **Stale**, **Unknown code**, **No data**).
 
 ## Folder structure
 
@@ -45,7 +42,7 @@ Each value has one of these statuses, always shown as **icon + text + colour**:
 |---|---|
 | `data/` | `snapshot.json` (the raw snapshot, unchanged) and `brief.sample.json` (a saved AI brief for it) |
 | `config/` | `rules.json` (DQ-01…DQ-16 limits and field lists), `labels.json` (labels, units, statuses, severities, sources), `local.example.json` |
-| `src/data/` | Pure logic: `load` → `validate` → `clean` + `rules` → `alarms` → `calculate`; `issues` groups flagged values |
+| `src/data/` | Pure logic: `load` → `validate` → `clean` + `rules` → `alarms` → `calculate` → `siteView` (status sentence and cards); `issues` groups flagged values |
 | `src/ai/` | `buildSummary` (what the AI sees), `getBrief` (call, cache, fallback), `coverage` (checks the brief against the data) |
 | `src/ui/` | One renderer per section; all text set with `textContent` |
 | `src/main.js` | Wires everything together |
