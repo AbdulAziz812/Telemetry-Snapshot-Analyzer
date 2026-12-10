@@ -15,6 +15,7 @@ const ALLOW = [
   /YOUR-WORKSPACE/,
   /REPLACE_ME/,
   /https?:\/\/example\.com/i,
+  /^https:\/\/github\.com\/$/,   // README handover placeholder (github.com/<you>/<repo>)
   /https?:\/\/www\.w3\.org/i,
   /https?:\/\/claude\.com\/claude-code/i,
   /noreply@anthropic\.com/,
