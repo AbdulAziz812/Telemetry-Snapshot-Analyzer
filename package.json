@@ -1,0 +1,11 @@
+{
+  "name": "harbor-ridge-telemetry-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Site telemetry dashboard for Harbor Ridge — HR-104 (DG + Solar)",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/"
+  }
+}
