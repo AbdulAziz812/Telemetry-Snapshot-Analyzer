@@ -167,7 +167,7 @@ export function applyRules(fields, ctx, rules) {
     const used = fields[rules.legendCheck.field];
     if (used && typeof used === 'object') {
       for (const [code, v] of Object.entries(used)) {
-        if (!Object.prototype.hasOwnProperty.call(ctx.legend, code)) flag(v, 'unknown_code', `Source code "${code}" is not in the legend`, rules.legendCheck.rule);
+        if (!Object.prototype.hasOwnProperty.call(ctx.legend, code) && (num(v) ?? 0) > 0) flag(v, 'unknown_code', `Source code "${code}" is not in the legend`, rules.legendCheck.rule);
       }
     }
   }
@@ -189,8 +189,9 @@ export function applyRules(fields, ctx, rules) {
     const r = c.onlineButDataMissing;
     const comm = fields[r.commField];
     if (r.onlineValues.includes(comm?.value) && num(fields[r.missField]) === 1) {
-      flag(comm, 'suspicious', 'Shown online, but data_miss_status reports missing data', r.rule);
-      flag(fields[r.missField], 'suspicious', 'Data is missing while the link is online', r.rule);
+      const why = 'Link shows online, but the gateway reports missing data';
+      flag(comm, 'suspicious', why, r.rule);
+      flag(fields[r.missField], 'suspicious', why, r.rule);
     }
   }
 

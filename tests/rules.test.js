@@ -107,11 +107,22 @@ test('DQ-13 rectifier 0 A is only suspicious when the source needs the rectifier
   assert.equal(get(run(raw).fields, 'rectifier_current').status, 'suspicious');
 });
 
-test('DQ-14 unknown codes are flagged', () => {
+test('DQ-14 unknown codes are flagged; unknown legend codes only when they ran', () => {
   const c = run(clone());
-  assert.equal(get(c.fields, 'rectifier_lock_status').status, 'unknown_code');
-  assert.equal(get(c.fields, 'power_sources_used.IMPGEN').status, 'unknown_code');
+  assert.equal(get(c.fields, 'power_sources_used.IMPGEN').status, 'ok'); // 0 s: nothing to flag
   assert.equal(get(c.fields, 'power_sources_used.BATT').status, 'ok');
+  const raw = clone(); raw.power_sources_used.IMPGEN = 120; raw.smoke = 7;
+  const d = run(raw);
+  assert.equal(get(d.fields, 'power_sources_used.IMPGEN').status, 'unknown_code');
+  assert.equal(get(d.fields, 'smoke').status, 'unknown_code');
+});
+
+test('Excluded fields never reach the view, the issue list or the AI', () => {
+  const c = run(clone());
+  for (const k of ['rectifier_lock_status', 'rectifier_door_status', 'rectifier_vendor', 'cp_power_factor', 'cp_kvarh_pm', 'ats_kwh', 'rectifier_solar_mode', 'rectifier_state', 'panel_port_array']) {
+    assert.equal(c.fields[k], undefined, k);
+    assert.ok(!c.issues.some((i) => i.path.startsWith(k)), k);
+  }
 });
 
 test('DQ-15 triggered sensor without a matching alarm is suspicious', () => {
