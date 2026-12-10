@@ -1,84 +1,111 @@
 # Site Telemetry Dashboard — Harbor Ridge — HR-104
 
-A one-page dashboard for one DG + Solar telemetry snapshot. It shows the site's state, today's analytics and data-quality problems. An AI operator brief is planned.
+A one-page dashboard for one DG + Solar telemetry snapshot. It has four parts:
+- **site state** in five groups
+- **data analytics**
+- a **data-quality list**
+- an **AI operator brief** written by an n8n agent
 
 ## Run
 
 You need Node 18 or newer. There are no dependencies to install.
 
 ```
-npm start
+npm start              # http://localhost:5173
+npm test               # 28 tests: every rule, alarms, calculations, AI summary and coverage
+npm run check:secrets  # run before every push
 ```
 
-Then open http://localhost:5173.
+The dashboard works without the AI.
+- Without n8n, the AI panel shows the brief saved in `data/brief.sample.json` for the sample snapshot.
+- For any other data, it shows "AI brief unavailable".
+
+## What's on the page
+
+| Section | What it shows |
+|---|---|
+| Header | Site name and code (from the JSON), classification, update time, flagged and alarm counts, **Load new JSON**, **Reset to sample** |
+| KPIs | Power now, generator share, battery runtime, fuel level, solar strings |
+| AI operator brief | Healthy / Needs attention / Do not trust, with a coverage check |
+| Site & communication | Comms, data missing, nodes, SIM state (from the alarms), physical sensors |
+| Power source & runtimes | Current source, today's runtime bar, outages, generator state |
+| DC bus & solar | Voltages, currents, temperatures, solar, DU currents, tenant modules, battery strings |
+| Fuel | Level ring (flagged levels are not drawn), temperature, consumption, refill and theft |
+| Active alarms | Any number of rows: id, type, start, duration, severity, threshold, status |
+| Data analytics | 4 metrics with formula, source fields and a cross-check against reported values |
+| Data quality | Every flagged value with status, reason and rule, worst first |
+| View raw JSON | Collapsed; the payload as received, sensitive fields removed |
+
+Each value has one of these statuses, always shown as **icon + text + colour**:
+**OK**, **Invalid**, **Don't trust** (node offline), **Suspicious**, **Stale**, **Unknown code**, **No data**.
 
 ## Folder structure
 
 | Folder | What's in it |
 |---|---|
-| `data/` | `snapshot.json`: the raw snapshot, unchanged from the brief and treated as an API response |
-| `config/` | `rules.json` holds the data-quality rules and limits. `labels.json` holds field labels, units, statuses and the source and severity text |
-| `src/data/` | Pure logic: `load` → `clean` → `alarms` → `calculate` (no DOM) |
-| `src/ai/` | Builds the summary for the AI and calls n8n (Sprint 3) |
-| `src/ui/` | One renderer per section: header, KPIs, site and comms, power, DC and solar, fuel, alarms |
-| `src/main.js` | Wires the pipeline together: load → clean → calculate → render |
-| `public/` | `index.html` and `styles/` (`tokens.css` holds every colour, `styles.css` the components) |
-| `n8n/` | Exported n8n workflow, without credentials (Sprint 2–3) |
-| `prompts/` | Operator-brief prompt: the one copy, sent to n8n (Sprint 3) |
-| `scripts/` | `serve.mjs` local server; a secrets check comes in Sprint 3 |
-| `docs/` | BRD, Scrum plan, design reference and tokens |
+| `data/` | `snapshot.json` (the raw snapshot, unchanged) and `brief.sample.json` (a saved AI brief for it) |
+| `config/` | `rules.json` (DQ-01…DQ-16 limits and field lists), `labels.json` (labels, units, statuses, severities, sources), `local.example.json` |
+| `src/data/` | Pure logic: `load` → `validate` → `clean` + `rules` → `alarms` → `calculate`; `issues` groups flagged values |
+| `src/ai/` | `buildSummary` (what the AI sees), `getBrief` (call, cache, fallback), `coverage` (checks the brief against the data) |
+| `src/ui/` | One renderer per section; all text set with `textContent` |
+| `src/main.js` | Wires everything together |
+| `public/` | `index.html`; `styles/tokens.css` holds every colour from the reference design, `styles.css` the components |
+| `prompts/` | `operator-brief.txt`, the only copy of the agent's prompt |
+| `n8n/` | `workflow.json`, the agent, exported **without credentials** |
+| `scripts/` | `serve.mjs` (local server + `/api/brief` proxy), `check-secrets.mjs`, `test-webhook.mjs` |
+| `tests/` | `node:test` suites |
+| `docs/` | BRD, Scrum plan, **analysis note**, QA checklist, demo script, design reference and tokens |
 
 ## Architecture
 
 ```
-snapshot.json ─► load ─► clean (rules.json) ─► alarms ─► calculate ─► UI renderers
-                                         └────────► cleaned summary ─► n8n agent ─► AI brief
+snapshot.json ─► load ─► validate ─► clean (rules.json) ─► alarms ─► calculate ─► UI
+                                                   │
+                                                   └► buildSummary ─► POST /api/brief (local server adds token)
+                                                                      ─► n8n agent ─► brief ─► coverage check ─► UI
 ```
 
-- Data flows one way. The UI never calculates, and the data layer never renders.
-- Rules, limits and labels live in `config/`, so the conclusions are not hardcoded.
-- Only `src/data/load.js` needs to change when the live feed replaces the snapshot.
-- All text from the JSON is inserted with `textContent`, so it is always escaped.
-
-## Tests
-
-```
-npm test
-```
-
-The tests cover every data-quality rule (DQ-01…DQ-16), alarm parsing, the calculations and the shape validation. They run against the sample snapshot and against changed copies of it.
+- **Code cleans, the AI only writes.** All cleaning and maths happen in `src/data/`. The AI receives statuses and reasons, never raw JSON.
+- **Config-driven.** Rules and labels live in `config/`, so no conclusions are hardcoded. A different JSON of the same shape updates everything.
+- **Live feed ready.** Only `src/data/load.js` changes when the live feed replaces the snapshot.
+- **Fails safely.** A malformed field shows "No data". A bad file is rejected and the old data stays. An AI failure only affects the AI panel.
 
 ## AI agent (n8n Cloud)
 
-The workflow is `n8n/workflow.json`:
-
 ```
-Webhook → Validate request → Is valid?
-  yes → Operator brief agent (chat model + brief format) → 200 {brief}
+Webhook (Header Auth) → Validate request → Is valid?
+  yes → Operator brief agent (gpt-4o-mini + structured output, 1 retry) → 200 {brief}
         agent error → 502
   no  → 400 {error}
 ```
 
-The prompt lives only in `prompts/operator-brief.txt`. The dashboard sends that text with each request, so n8n never keeps its own copy.
+- The browser sends `{prompt, summary}` to `/api/brief` on the local server.
+- The server checks that the prompt matches `prompts/operator-brief.txt` exactly. It then adds the token from git-ignored `config/local.json` and calls n8n.
+- **The token never reaches the browser or the repo.**
+- Briefs are cached per snapshot in the browser, keyed by a hash of the prompt and the summary. **Regenerate** forces a new call, which uses one credit.
 
-**Setup (done once, by the owner, in n8n Cloud):**
+**Setup (done once by the owner):**
 
-1. **Workflows → Import from file** → choose `n8n/workflow.json`.
-2. **Webhook node → Credential → Create new → Header Auth**:
-   - Name: `X-Brief-Token`
-   - Value: a long random string
-3. **Chat model node → Credential**: add your LLM API key. The default model is `gpt-4o-mini`. To use another provider, swap this node; nothing else changes.
-4. **Webhook node → Allowed Origins** stays at `http://localhost:5173`.
-5. **Save**, then turn the workflow **Active**. Copy the **Production URL** from the Webhook node.
-6. Copy `config/local.example.json` to `config/local.json`. Fill in:
-   - `aiWebhookUrl`: the Production URL
-   - `aiWebhookToken`: the same random string as in step 2
+1. In n8n Cloud, import the workflow: **Workflows → Import from file** → `n8n/workflow.json`.
+2. **Chat model** node: choose a credential. n8n's free OpenAI credits work, or add your own OpenAI key.
+3. **Webhook** node: set Header Auth with Name `X-Brief-Token` and a long random string as the Value.
+4. Save the workflow, set it to **Active**, and copy the **Production URL**.
+5. Copy `config/local.example.json` to `config/local.json`, then fill in `aiWebhookUrl` and `aiWebhookToken`.
+6. Run `node scripts/test-webhook.mjs`. You should see `HTTP 200` and a brief.
 
-   Git ignores this file, so it is never committed.
-7. Test it with `node scripts/test-webhook.mjs`. It should print `HTTP 200` and a brief.
+## Repository and handover
 
-## Repository
+- **Branches:** `main` holds the reviewed work. Each sprint was built on its own branch (`sprint-1`, `sprint-2`, `sprint-3`) and merged into `main` at review.
+- **Commits:** every commit message starts with its story ID, for example `US-4.1: …`.
+- **Never committed:** `.env`, `config/local.json` and credentials. They are git-ignored, and `npm run check:secrets` scans the files and the full history.
 
-- `main` holds the reviewed work. Each sprint has its own branch: `sprint-1`, `sprint-2` and `sprint-3`.
-- Every commit message starts with its story ID, for example `US-4.1: …`.
-- The project owner creates the private GitHub repo and pushes it.
+**To publish (the owner does this; nothing has been pushed):**
+
+1. On GitHub, create a **private** empty repository with no README.
+2. Run `npm run check:secrets`. It must pass.
+3. Connect the repo and push:
+   ```
+   git remote add origin https://github.com/<you>/<repo>.git
+   git push -u origin main
+   ```
+4. Under **Settings → Collaborators**, invite the reviewers.

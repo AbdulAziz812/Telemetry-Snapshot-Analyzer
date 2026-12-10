@@ -1,5 +1,7 @@
-// Minimal static server for local use: `npm start` → http://localhost:5173
-// Serves only the folders the dashboard needs; never config/local.json.
+// Minimal local server: `npm start` → http://localhost:5173
+// - Serves only the folders the dashboard needs; never config/local.json.
+// - POST /api/brief forwards { prompt, summary } to the n8n webhook, adding the token
+//   from git-ignored config/local.json, so no secret ever reaches the browser.
 
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -10,28 +12,97 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PORT = Number(process.env.PORT) || 5173;
 const ALLOWED = ['public', 'src', 'data', 'config', 'prompts'];
 const BLOCKED = new Set([join('config', 'local.json')]);
+const MAX_BODY = 200 * 1024;
+const AI_TIMEOUT_MS = 30000;
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon',
 };
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+};
+
+const json = (res, status, body) => {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY_HEADERS });
+  res.end(JSON.stringify(body));
+};
+
+function readBody(req) {
+  return new Promise((ok, fail) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > MAX_BODY) { fail(new Error('too large')); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => ok(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', fail);
+  });
+}
+
+const sameOrigin = (req) => {
+  const origin = req.headers.origin;
+  return !origin || origin === `http://localhost:${PORT}` || origin === `http://127.0.0.1:${PORT}`;
+};
+
+async function handleBrief(req, res) {
+  if (req.method !== 'POST') return json(res, 405, { error: 'Use POST' });
+  if (!sameOrigin(req)) return json(res, 403, { error: 'Cross-origin requests are not allowed' });
+
+  let local;
+  try {
+    local = JSON.parse(await readFile(join(ROOT, 'config', 'local.json'), 'utf8'));
+  } catch {
+    return json(res, 503, { error: 'AI not configured (config/local.json missing)' });
+  }
+  if (!local.aiWebhookUrl || !local.aiWebhookToken || String(local.aiWebhookUrl).includes('REPLACE_ME')) {
+    return json(res, 503, { error: 'AI not configured (fill in config/local.json)' });
+  }
+
+  let body;
+  try { body = JSON.parse(await readBody(req)); } catch { return json(res, 400, { error: 'Invalid request' }); }
+
+  // The repo file is the single source of truth for the prompt (FR-62).
+  const prompt = await readFile(join(ROOT, 'prompts', 'operator-brief.txt'), 'utf8');
+  if (body?.prompt !== prompt) return json(res, 400, { error: 'Prompt does not match prompts/operator-brief.txt' });
+  if (!body.summary || typeof body.summary !== 'object') return json(res, 400, { error: 'Summary missing' });
+
+  try {
+    const upstream = await fetch(local.aiWebhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', [local.aiWebhookHeader ?? 'X-Brief-Token']: local.aiWebhookToken },
+      body: JSON.stringify({ prompt, summary: body.summary }),
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+    });
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok || !data.brief) return json(res, 502, { error: data.error ?? `AI service returned HTTP ${upstream.status}` });
+    return json(res, 200, { brief: data.brief, generatedAt: data.generatedAt ?? new Date().toISOString() });
+  } catch (err) {
+    return json(res, 504, { error: err.name === 'TimeoutError' ? 'AI service timed out' : 'AI service unreachable' });
+  }
+}
 
 createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (path === '/api/brief') return await handleBrief(req, res);
     if (path === '/' || path === '/index.html') path = '/public/index.html';
     const rel = normalize(path).replace(/^[/\\]+/, '');
     const top = rel.split(sep)[0];
     const abs = resolve(ROOT, rel);
     if (!ALLOWED.includes(top) || BLOCKED.has(rel) || !abs.startsWith(ROOT + sep)) {
-      res.writeHead(404).end('Not found');
+      res.writeHead(404, SECURITY_HEADERS).end('Not found');
       return;
     }
-    const body = await readFile(abs);
-    res.writeHead(200, { 'Content-Type': TYPES[extname(abs)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
-    res.end(body);
+    const file = await readFile(abs);
+    res.writeHead(200, { 'Content-Type': TYPES[extname(abs)] ?? 'application/octet-stream', 'Cache-Control': 'no-store', ...SECURITY_HEADERS });
+    res.end(file);
   } catch {
-    res.writeHead(404).end('Not found');
+    if (!res.headersSent) res.writeHead(404, SECURITY_HEADERS).end('Not found');
   }
 }).listen(PORT, '127.0.0.1', () => {
   console.log(`Dashboard running at http://localhost:${PORT}`);

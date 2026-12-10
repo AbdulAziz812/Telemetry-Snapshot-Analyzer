@@ -30,6 +30,10 @@
   --cyan: #2EC4E6;
   --olive: #C2C54A;
 
+  /* Backdrop glow behind the app frame (reference: warm orange top-left, soft violet bottom-right) */
+  --glow-warm: rgba(244, 122, 58, .16);
+  --glow-cool: rgba(217, 79, 230, .10);
+
   /* Heatmap scale */
   --heat-1: #FCE7DB;
   --heat-2: #F9C9AE;
@@ -73,4 +77,5 @@
   --fs-body: 13px;
   --fs-small: 11px;
   --fw-semibold: 600;
+  --fw-title: 500;
 }

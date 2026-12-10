@@ -2,32 +2,14 @@
 
 import { el, card, statusPill } from './dom.js';
 import { formatNumber } from '../data/format.js';
+import { groupIssues, STATUS_ORDER } from '../data/issues.js';
 
-const ORDER = ['invalid', 'untrusted', 'suspicious', 'stale', 'unknown_code', 'missing'];
-
-function baseLabel(issue, labels) {
-  const top = issue.path.replace(/\[\d+\]/g, '').replace(/\.string\d+$/, '');
-  return labels.fields[top]?.label ?? labels.fields[top.split('.')[0]]?.label ?? issue.label ?? issue.path;
-}
+const ORDER = STATUS_ORDER;
 
 function shown(raw) {
   if (raw === null || raw === undefined) return 'empty';
   if (typeof raw === 'number') return formatNumber(raw, 2);
   return String(raw);
-}
-
-/** Collapse e.g. 16 battery cells with the same reason into one row. */
-export function groupIssues(issues, labels) {
-  const groups = new Map();
-  for (const i of issues) {
-    const fieldKey = i.path.replace(/\[\d+\]/g, '').replace(/\.string\d+$/, '');
-    const key = `${fieldKey}|${i.status}|${i.reason}`;
-    if (!groups.has(key)) groups.set(key, { field: baseLabel(i, labels), path: fieldKey, status: i.status, reason: i.reason, rule: i.rule, values: [], extra: new Set() });
-    const g = groups.get(key);
-    g.values.push(i.raw);
-    for (const f of i.flags ?? []) if (f.reason !== i.reason) g.extra.add(f.reason);
-  }
-  return [...groups.values()].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
 }
 
 export function renderDataQuality({ clean, labels }) {

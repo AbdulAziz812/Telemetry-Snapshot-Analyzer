@@ -40,6 +40,8 @@ The hex values were sampled from the image by eye. When I build `public/styles/t
 | `--cyan` | `#2EC4E6` | 45+ bar, LinkedIn badge, negative share |
 | `--olive` | `#C2C54A` | Reach icon |
 
+**Backdrop glow:** warm `rgba(244,122,58,.16)` at the top left and cool `rgba(217,79,230,.10)` at the bottom right, over `--bg-page`.
+
 **Heatmap scale (low → high):** `#FCE7DB` · `#F9C9AE` · `#F6A47A` · `#F27A3A`
 
 ## 4. Telemetry status colours (our mapping onto this palette)

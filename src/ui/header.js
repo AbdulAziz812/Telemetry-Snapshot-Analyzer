@@ -20,7 +20,7 @@ export function renderSidebar() {
     el('nav', { class: 'nav' },
       link('#analytics', '◔', 'Analytics'),
       link('#quality', '✓', 'Data quality'),
-      link('#brief', '✦', 'AI brief', 'soon'),
+      link('#brief', '✦', 'AI brief'),
     ),
     el('div', { class: 'sidebar-foot' }, el('strong', {}, 'Single snapshot'), 'Values reflect one telemetry snapshot. Trends need a history feed.'),
   );

@@ -6,6 +6,7 @@
   "description": "Site telemetry dashboard for Harbor Ridge — HR-104 (DG + Solar)",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "check:secrets": "node scripts/check-secrets.mjs"
   }
 }
