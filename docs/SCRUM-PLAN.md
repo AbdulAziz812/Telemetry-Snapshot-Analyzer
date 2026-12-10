@@ -65,7 +65,8 @@ Companion to [BRD.md](BRD.md). Every story traces back to a BRD requirement and 
 | E12 | n8n AI agent | Webhook → AI agent → structured brief, exported to repo | FR-60…67 | 14 |
 | E13 | Repository and version control | Local git, safe ignores, story-linked commits, handover | FR-70…76 | 7 |
 | E14 | Visual design system | Colours and styling match the reference design via one tokens file | FR-80…83 | 6 |
-| | | | **Total** | **129** |
+| E15 | Operator clarity and field alignment | Site understood at a glance without the JSON; fields shown exactly as the field map says | §6, FR-10…18 | 31 |
+| | | | **Total** | **160** |
 
 ---
 
@@ -221,6 +222,28 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | US-14.3 | As an operator, I want statuses and severities in the reference palette. | Status and severity colours follow `DESIGN-TOKENS.md` §4, always with icon + text. | 1 | M | 2 |
 | US-14.4 | As a reviewer, I want proof the styling matches. | Side-by-side screenshot of the dashboard vs the reference; colour mismatches fixed in tokens only. | 1 | S | 3 |
 
+### E15 — Operator clarity and field alignment
+
+Source: owner's field map (5 groups + excluded fields) and review feedback that the dashboard is hard to read without the JSON.
+
+| ID | Story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-15.1 | As an operator, I want one plain sentence that tells me the site's state. | Top of page, built from data: e.g. "Running on solar + battery — mains failed 13h 35m ago (AC Supply Failure). Generator off. 2 alarms · N values to verify." Changes with the JSON. | 3 | M | 4 |
+| US-15.2 | As an operator, I want no raw codes in the main view. | `ONLINE_GREEN`, `Code 8`, field names and rule IDs appear only in Data quality / raw JSON. Every label is plain English. | 2 | M | 4 |
+| US-15.3 | As an operator, I want each number to say what it means. | Meaning line under key values: battery −2.1 A "discharging"; rectifier 0 A "expected — no AC input"; bus 49.5 V "3.5 V above the 46 V low threshold"; data missing "gateway reports missing data"; site outage "site is not down". | 3 | M | 4 |
+| US-15.4 | As an operator, I want a Mains card. | L1–L3 voltage and current shown as 0 with "agrees with AC Supply Failure"; mains today 0:00 "mains never came"; "8:05 without mains · 14 outages". PMM-offline note kept. | 2 | M | 4 |
+| US-15.5 | As an operator, I want a Generator card. | State Off; coolant, oil, phase voltages, generator battery shown as 0 with "0 because the generator is off" (not flagged as faults). | 2 | M | 4 |
+| US-15.6 | As an operator, I want meter readings marked stale. | `cp_kwh`, `cp_frequency_pm` shown in the Mains card as **Stale — meter clock reads 1970**. | 1 | S | 4 |
+| US-15.7 | As an operator, I want unbelievable values out of the main cards. | Temperatures, fuel temperature, `kw_tenent_module_dci`, battery cell grid and solar input power move to Data quality only. Cards show one line instead (e.g. "Battery cells: not available — BAM offline"). Tenant table lists only modules with data (Tenant 5: 22.0 A, 1.08 kW). | 3 | M | 4 |
+| US-15.8 | As an operator, I want the fuel gauge to tell me to verify. | Gauge label "Verify" for 0 / 558 L; raw 20 shown as "sensor raw 20 — disagrees with 0 L". | 1 | S | 4 |
+| US-15.9 | As an operator, I want sensor flags shown honestly. | E-fence and vibration 2 show "Reads 1 — meaning undocumented, not in the alarm list"; others "All clear". Listed as an assumption in the note. | 1 | S | 4 |
+| US-15.10 | As a reviewer, I want excluded fields removed everywhere. | `rectifier_lock_status`, `rectifier_door_status` (Rule 5), `rectifier_vendor`, `rectifier_state`, `panel_port_array`, `cp_power_factor`, `cp_kvarh_pm`, `ats_kwh`, `rectifier_solar_mode` not in UI or AI summary; unknown legend codes (`IMPGEN`, `OFFLINE`) not flagged. Note's excluded table matches. | 2 | M | 4 |
+| US-15.11 | As an operator, I want fewer, clearer warnings. | Header counts "values to verify" (grouped), not 57 raw flags. Operator view uses 3 states: **OK / Verify / No data**; detailed status stays in Data quality. | 3 | S | 4 |
+| US-15.12 | As an operator, I want freshness and nodes at a glance. | "Last update 14:22 · 13 min ago"; nodes as 7 lights with "5 of 7 online — PMM, BAM offline". | 1 | S | 4 |
+| US-15.13 | As a reviewer, I want proof it's understandable. | 5-question test without the JSON (what powers the site, what's wrong, how long on battery, which numbers to distrust, what to do) answered from the first screen; result in `docs/qa-checklist.md`. | 2 | M | 4 |
+| US-15.14 | As a reviewer, I want AI and docs aligned with the changes. | AI summary uses the new fields/exclusions; saved brief regenerated (1 credit); analysis note, QA checklist, demo script updated; tests updated and passing. | 2 | M | 4 |
+| US-15.15 | As an operator, I want every section as a clear card. | Page order: status banner → 4 headline cards (Power now, Battery, Fuel, Alarms) → 6 detail cards (Mains, Generator, Solar, DC bus, Comms and nodes, Sensors) → alarms table → AI brief, Data quality, Analytics, raw JSON folded. Every card: question title, big answer, one meaning line, ≤4 supporting rows, state pill (OK / Verify / No data / Attention). No grids of raw cells in the main view. | 3 | M | 4 |
+
 ---
 
 ## 7. Sprint backlog
@@ -245,6 +268,13 @@ US-2.2, US-2.3, US-2.4, US-2.5, US-2.6, US-3.5, US-3.6, US-3.7, US-3.8, US-3.11,
 US-5.9, US-5.10, US-8.1, US-8.2, US-8.4, US-8.5, US-8.6, US-8.7, US-12.4, US-12.5, US-12.6, US-12.7, US-12.8, US-9.1, US-9.3, US-10.1, US-10.2, US-10.3, US-11.1, US-11.2, US-11.3, US-13.4, US-13.5, US-13.6, US-14.4
 
 **Review demo:** full walkthrough → AI brief from n8n → coverage check passes → secrets check passes. Merge `sprint-3` into `main`; hand the repo to the owner to push.
+
+### Sprint 4 — Operator clarity and field alignment (31 pts)
+**Goal:** a person who has never seen the JSON understands the site from the first screen; every field shown, hidden or excluded exactly as the field map says.
+
+US-15.1 … US-15.15
+
+**Review demo:** 5-question test passes; field map ticked group by group; excluded fields absent from UI and AI summary.
 
 ---
 
@@ -282,6 +312,7 @@ US-5.9, US-5.10, US-8.1, US-8.2, US-8.4, US-8.5, US-8.6, US-8.7, US-12.4, US-12.
 | One-page note: assumptions, formulas, excluded fields | US-11.1 |
 | Single snapshot; say when a trend cannot be computed | US-6.6 |
 | Owner's request: match the reference design's colours and styling | US-14.1, US-14.2, US-14.3, US-14.4 |
+| Owner's field map and "understand without the JSON" | US-15.1 … US-15.15 |
 
 **Result:** every line of the brief maps to at least one story.
 
