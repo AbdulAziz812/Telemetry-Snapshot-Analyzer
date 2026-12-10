@@ -10,6 +10,8 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer
 const ALLOW = [
   /https?:\/\/localhost(:\d+)?/i,
   /https?:\/\/127\.0\.0\.1(:\d+)?/,
+  /^127\.0\.0\.1$/,          // loopback only
+  /^http:\/\/x$/,             // dummy base for URL parsing
   /YOUR-WORKSPACE/,
   /REPLACE_ME/,
   /https?:\/\/example\.com/i,
@@ -32,11 +34,17 @@ const PATTERNS = [
 ];
 
 const FORBIDDEN_FILES = [/(^|\/)\.env$/, /(^|\/)config\/local\.json$/, /\.pem$/, /\.key$/];
+// Test fixtures hold fake URLs / IPs / lock keys on purpose (to prove they get stripped).
+// They are still scanned for real keys and tokens.
+const FIXTURES = /^tests\//;
+const FIXTURE_OK = new Set(['URL', 'IPv4 address', 'Lock key']);
+
 const SKIP = [/\.webp$/, /\.png$/, /\.ico$/, /package-lock\.json$/];
 
 function scanText(text, where, findings) {
   text.split('\n').forEach((line, i) => {
     for (const { name, re } of PATTERNS) {
+      if (FIXTURES.test(where.replace(/^history \S+ /, '')) && FIXTURE_OK.has(name)) continue;
       const m = re.exec(line);
       if (!m) continue;
       if (ALLOW.some((a) => a.test(m[0]))) continue;
