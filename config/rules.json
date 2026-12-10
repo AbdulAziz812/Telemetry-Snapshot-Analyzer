@@ -49,7 +49,7 @@
       "rule": "DQ-11", "pairs": [["rectifier_solar_input_current", "rectifier_solar_input_power"]]
     },
     "mainsZeroButReadings": {
-      "rule": "DQ-12", "voltageField": "main_voltage_phase", "readingFields": ["cp_frequency_pm", "cp_power_factor"]
+      "rule": "DQ-12", "voltageField": "main_voltage_phase", "readingFields": ["cp_frequency_pm"]
     },
     "rectifierZeroWhileLoad": {
       "rule": "DQ-13", "currentField": "rectifier_current", "loadField": "rectifier_load_i",
@@ -62,8 +62,6 @@
 
   "knownCodes": {
     "_rule": "DQ-14: values outside these sets are 'unknown_code'.",
-    "rectifier_lock_status": [0, 1],
-    "rectifier_door_status": [0, 1],
     "door1_status": [0, 1],
     "door_db_status": [0, 1],
     "fuel_enclosure": [0, 1],
@@ -77,7 +75,7 @@
     "data_miss_status": [0, 1],
     "site_outage_status": [0, 1]
   },
-  "legendCheck": { "rule": "DQ-14", "field": "power_sources_used" },
+  "legendCheck": { "rule": "DQ-14", "field": "power_sources_used", "_about": "Only codes with runtime above 0 are flagged; a 0 for an unknown code changes nothing." },
 
   "sensorAlarmMatch": {
     "_rule": "DQ-15: a triggered sensor with no alarm mentioning it is flagged.",
@@ -98,8 +96,8 @@
   },
 
   "hiddenFields": {
-    "_about": "Kept out of the site view and the data-quality list (see BRD §12).",
+    "_about": "Kept out of the site view, the data-quality list and the AI summary (see docs/analysis-note.md, excluded fields).",
     "legendOnly": ["power_sources"],
-    "notShown": ["rectifier_state", "panel_port_array"]
+    "notShown": ["rectifier_state", "rectifier_vendor", "panel_port_array", "rectifier_lock_status", "rectifier_door_status", "cp_power_factor", "cp_kvarh_pm", "ats_kwh", "rectifier_solar_mode"]
   }
 }

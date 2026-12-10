@@ -23,7 +23,7 @@ Every epic in `SCRUM-PLAN.md` is done. This page lists what was delivered, where
 
 | Check | Result |
 |---|---|
-| `npm test` | 28 / 28 pass: every rule DQ-01…DQ-16, alarms, calculations, shape check, AI summary, coverage |
+| `npm test` | 37 / 37 pass: every rule DQ-01…DQ-16, alarms, calculations, shape check, operator view, AI summary, coverage |
 | `npm run check:secrets` | Pass: all tracked files and the full git history |
 | Numbers on screen vs JSON | `docs/qa-checklist.md`: every value ticked |
 | Live AI, sample snapshot | HTTP 200; coverage ✓ AC Supply Failure, ✓ Slave SIM Active, ✓ Solar + battery, ✓ ≥ 2 untrusted |
@@ -41,6 +41,10 @@ Every epic in `SCRUM-PLAN.md` is done. This page lists what was delivered, where
 | **DQ-13 is conditional** (rectifier 0 A is flagged only on grid or generator power) | On solar + battery, an idle rectifier is normal. One line in `config/rules.json` changes this |
 | **Offline nodes show as "Don't trust"** rather than "Invalid" | The offline reading itself is real; what can't be trusted is the data that node reports |
 | **Saved brief** `data/brief.sample.json` | A reviewer without n8n still sees a real brief for the sample snapshot |
+
+## Sprint 4 — operator clarity (E15)
+
+Card layout with a status sentence (US-15.15, US-15.1). Fields shown, moved to Data quality or excluded exactly as in the owner's field map (US-15.4 … US-15.10). The 4 operator states, with issues counted by cause: 10, not 57 (US-15.11). The 5-question test is in `qa-checklist.md` (US-15.13). The AI summary, prompt and saved brief were updated (US-15.14).
 
 ## Open items
 

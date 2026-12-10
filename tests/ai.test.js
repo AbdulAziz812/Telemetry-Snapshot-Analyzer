@@ -26,6 +26,18 @@ test('summary carries site, source, alarms and untrusted list', () => {
   assert.ok(summary.notTrusted.some((n) => /meter time/i.test(n.field)));
 });
 
+test('summary carries the status sentence, cards and root issues', () => {
+  assert.match(summary.siteStatus, /solar \+ battery.*AC Supply Failure/);
+  assert.equal(summary.cards.length, 10);
+  assert.equal(summary.cards.find((c) => /mains/i.test(c.question)).answer, 'Down');
+  assert.ok(summary.issuesToVerify.some((i) => /PMM/.test(i.issue)));
+});
+
+test('summary has no excluded fields', () => {
+  const text = JSON.stringify(summary);
+  for (const k of ['Rectifier lock', 'Rectifier door', 'Power factor', 'reactive energy', 'ATS energy', 'Solar mode']) assert.ok(!text.includes(k), k);
+});
+
 test('summary has no sensitive or legend data', () => {
   const text = JSON.stringify(summary);
   assert.ok(!/https?:\/\//.test(text));

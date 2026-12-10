@@ -24,3 +24,21 @@ export function groupIssues(issues, labels) {
   }
   return [...groups.values()].sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
 }
+
+/**
+ * Root problems an operator must check (US-15.11): one per cause, not one per field.
+ * Readings untrusted because a node is offline count once per node; the same rule + reason
+ * across fields (e.g. three fuel fields read 0) counts once. "No data" is not counted.
+ */
+export function groupProblems(issues, labels) {
+  const out = new Map();
+  for (const i of issues) {
+    if (i.status === 'missing') continue;
+    const node = i.rule === 'DQ-08' ? /^(.*?) node is offline/.exec(i.reason ?? '')?.[1] : null;
+    const key = node ? `node|${node}` : `${i.rule}|${i.reason}`;
+    if (!out.has(key)) out.set(key, { key, title: node ? `${node} offline` : i.reason, status: i.status, fields: new Set() });
+    out.get(key).fields.add(fieldLabel(i.path, labels, i.label));
+  }
+  return [...out.values()].map((p) => ({ ...p, fields: [...p.fields] }))
+    .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
+}

@@ -11,8 +11,13 @@ This dashboard works from one telemetry snapshot (`data/snapshot.json`), treated
 - `time_diff` is in minutes. An update older than 30 minutes is stale.
 - Severity "Minor" is treated as a warning and "Event" as information. Any other severity gets a neutral label.
 - `power_sources` is only a code legend. The site's own source is decoded from `power_source`.
+- Mains readings of 0 V agree with the AC Supply Failure alarm. They are shown as "Down", noting that the power meter (PMM) is offline, so they are not confirmed.
+- Generator coolant, oil, voltages and battery reading 0 while the generator is off is expected, not a fault.
+- `e_fence_alarm` and `atw_vibration_2` read 1. Their meaning is not documented and no alarm matches them, so the raw state is shown ("read 1 — meaning undocumented").
+- The operator view uses 4 states: **OK**, **Verify** (any invalid, untrusted, suspicious, stale or unknown reading), **No data**, and **Attention** (alarms, or mains down). The detailed status is kept in Data quality.
+- "Issues to verify" counts root causes, not fields: everything behind one offline node is one issue, and one rule with the same reason across fields is one issue (10 in this snapshot, from 49 flagged values).
 
-## Formulas (each card on the page shows its own formula)
+## Formulas (the Analytics section shows each formula)
 
 | Metric | Formula | Result |
 |---|---|---|
@@ -42,9 +47,9 @@ This dashboard works from one telemetry snapshot (`data/snapshot.json`), treated
 | DQ-11 | Current flowing but power reads 0 → suspicious | solar input 11.45 A with 0 kW |
 | DQ-12 | Mains at 0 V but frequency or PF still reported → suspicious | 50 Hz and PF 1 (already untrusted through PMM) |
 | DQ-13 | Rectifier gives 0 A under load → suspicious, but only when the source needs the rectifier | not raised, because the site runs on solar + battery |
-| DQ-14 | Code outside its known set → unknown code | lock 200, door 100; `IMPGEN` and `OFFLINE` are not in the legend |
+| DQ-14 | Code outside its known set → unknown code; a source code missing from the legend is flagged only if it ran (> 0 s) | none (`IMPGEN` and `OFFLINE` are 0 s) |
 | DQ-15 | Sensor triggered with no matching alarm → suspicious | e-fence = 1, vibration 2 = 1 |
-| DQ-16 | Link shows online but data is reported missing → suspicious | `ONLINE_GREEN` with `data_miss_status` 1 |
+| DQ-16 | Link shows online but the gateway reports missing data → suspicious | Online with `data_miss_status` 1 |
 
 A value keeps its worst status, and every other reason is kept too. Flagged values are listed with their reason and are never drawn in charts as if they were real.
 
@@ -53,9 +58,13 @@ A value keeps its worst status, and every other reason is kept too. Flagged valu
 | Field | Treatment | Reason |
 |---|---|---|
 | `power_sources` | Used only to decode `power_source` | It is a code legend, as the brief says |
-| `rectifier_state` | Not shown | It repeats `rectifier_voltage` (49.51) |
-| `panel_port_array` | Not shown | Port metadata, not a site reading |
-| `rectifier_lock_status` / `rectifier_door_status` | Shown as "Unknown code" | 200 and 100 have no documented meaning |
+| `rectifier_state` | Not shown | It repeats `rectifier_voltage` (49.51) under a confusing name |
+| `rectifier_vendor` | Not shown | Duplicate of `site_rectifier_brand` |
+| `panel_port_array` | Not shown | Hardware port configuration, not useful to operators |
+| `rectifier_lock_status` / `rectifier_door_status` | Not shown | Undocumented codes (200 / 100) and lock-related (security rule) |
+| `cp_power_factor`, `cp_kvarh_pm`, `ats_kwh` | Not shown | Meaningless while mains current is 0 and the meter is stale |
+| `rectifier_solar_mode` | Not shown | Undocumented code |
+| `rectifier_solar_input_power`, temperatures, `fuel_temperature`, `kw_tenent_module_dci`, battery cells | Data quality only | Not believable in this snapshot, so never shown on a card |
 | `last_refill_*`, `last_theft_*` | Shown as reported | History records (2024), not live readings |
 | URLs, IP or gateway addresses, lock keys, images | Dropped before display and before the AI | Security rule (none are present in this snapshot) |
 
