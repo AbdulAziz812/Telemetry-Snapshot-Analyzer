@@ -1,0 +1,205 @@
+{
+  "site_name": "Blue Lake",
+  "site_code": "BL-220",
+  "site_classification": "DG+Solar",
+  "site_rectifier_brand": "Vertiv",
+  "site_battery_brand": "Vision",
+  "rectifier_vendor": "VERTIV",
+  "update_time": "09 December 2026 | 02:22 PM",
+  "time_diff": 13,
+  "comm_status": "ONLINE_GREEN",
+  "data_miss_status": 1,
+  "site_outage_status": 0,
+  "power_source": "GEN",
+  "power_sources": {
+    "MP": 1,
+    "GEN": 3,
+    "BATT": 2,
+    "LOWBATT": 4,
+    "CPO": 0,
+    "SOLAR": 7,
+    "SOLAR BATTERY": 8,
+    "SOLAR GEN": 9,
+    "SOLAR BATT GEN": 10,
+    "SITEDOWN": 15
+  },
+  "power_sources_used": {
+    "MP": 0,
+    "BATT": "22380",
+    "LOWBATT": 0,
+    "GEN": "6720",
+    "IMPGEN": 0,
+    "CPO": 0,
+    "OFFLINE": 0
+  },
+  "power_availability": "0:00",
+  "power_unavailability": "8:05",
+  "no_outages": "14",
+  "mp_runtime_today": "0:00",
+  "gen_runtime_today": "1:52",
+  "gen_runtime_today_per": 23.09,
+  "gen_runtime_today_sec": 6720,
+  "batt_runtime_today": "6:13",
+  "cpo_runtime_today": "0:00",
+  "node_gtw_status": 1,
+  "node_ats_status": 1,
+  "node_pmm_status": 0,
+  "node_ful_status": 1,
+  "node_bim_status": 1,
+  "node_bam_status": 1,
+  "snmp_status": 1,
+  "rectifier_state": 49.51,
+  "rectifier_voltage": 49.51,
+  "rectifier_current": 0,
+  "systemVoltage": 49.565,
+  "dc_voltage": 49.51,
+  "tbv_rectifier_tenent_dc_voltage": 49.05,
+  "battery_bank_voltage": 49.51,
+  "rectifier_load_i": 26.223,
+  "rectifier_battery_i": -2.108,
+  "bb_threshold": 46,
+  "temperature_rectifier": 0,
+  "temperature_battery": 0,
+  "temperature_ambient": 0.1,
+  "du1_total_current": 24.514,
+  "du2_total_current": 0.019,
+  "du3_total_current": 0.764,
+  "tenent_module_dci": [
+    "--",
+    "--",
+    "--",
+    "--",
+    22.034,
+    "--"
+  ],
+  "kw_tenent_module_dci": [
+    0,
+    0,
+    0,
+    0,
+    1.08,
+    0
+  ],
+  "tentnt_kw": [
+    0,
+    0,
+    0,
+    0,
+    1.081,
+    0
+  ],
+  "rectifier_solar_installed": "3",
+  "rectifier_solar_communicating": "3",
+  "rectifier_solar_used_capacity": 13.664,
+  "rectifier_solar_current": 22.034,
+  "rectifier_solar_power": 1.094,
+  "rectifier_solar_input_current": 11.447,
+  "rectifier_solar_input_power": 0,
+  "rectifier_solar_mode": "1",
+  "dc_kwh": 31.32,
+  "genset_state": 0,
+  "gen_status_1": 0,
+  "gen_status_2": 0,
+  "gen_voltage_phase": [
+    0,
+    0,
+    0
+  ],
+  "coolant_temp": 0,
+  "oil_pressure": 0,
+  "gen_batt_voltage": 0,
+  "main_voltage_phase": [
+    0,
+    0,
+    0
+  ],
+  "main_current_phase": [
+    0,
+    0,
+    0
+  ],
+  "cp_power_factor": [
+    1,
+    1,
+    1
+  ],
+  "cp_kwh": 3265,
+  "cp_kvarh_pm": 457.8,
+  "cp_frequency_pm": 50,
+  "ats_kwh": 0,
+  "meter_update_time_formated": "01 January 1970 | 05:00 AM",
+  "fuel_stats": {
+    "raw": 20,
+    "volume": 300,
+    "capacity": 558,
+    "volume_start": 0,
+    "usage": 4.2
+  },
+  "fuel_temperature": 24,
+  "fuel_consumption_today": 4.2,
+  "fuel_consumption_month": 0,
+  "last_refill_time": "19 APR 24",
+  "last_refill_amount": "71.09",
+  "last_refill_percentage": 13,
+  "last_theft_time": "28 FEB 24",
+  "last_theft_amount": 36.57,
+  "total_theft": 43.01,
+  "door1_status": "0",
+  "door_db_status": "0",
+  "e_fence_alarm": 1,
+  "fuel_enclosure": "0",
+  "smoke": 0,
+  "water": 0,
+  "atw_vibration_1": "0",
+  "atw_vibration_2": "1",
+  "rectifier_lock_status": 200,
+  "rectifier_door_status": 100,
+  "battery_strings_v": {
+    "string1": [
+      12.4,
+      12.3,
+      12.4,
+      12.3
+    ],
+    "string2": [
+      12.2,
+      12.3,
+      12.3,
+      12.4
+    ]
+  },
+  "bam2_string4": [
+    "N/A",
+    "N/A",
+    "N/A",
+    "N/A"
+  ],
+  "bam2_tbv": 0,
+  "panel_port_array": {
+    "1": {
+      "PT": "ATS2.0",
+      "PORT": "P1",
+      "TS": 1796808067
+    }
+  },
+  "alarms": [
+    {
+      "id": "90011001",
+      "type": "RIM",
+      "start": "2026-12-10 06:15:00+05",
+      "duration_sec": 7200,
+      "severity": "Critical",
+      "threshold": "High Temperature",
+      "status": "Needs Attention"
+    },
+    {
+      "id": "90011002",
+      "type": "RIM",
+      "start": "2026-12-10 07:00:00+05",
+      "duration_sec": 1800,
+      "severity": "Major",
+      "threshold": "Door Open",
+      "status": "Needs Attention"
+    }
+  ]
+}

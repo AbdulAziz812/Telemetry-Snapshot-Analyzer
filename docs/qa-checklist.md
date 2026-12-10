@@ -37,6 +37,7 @@ The numbers in the KPI and analytics rows are also checked automatically in `tes
 | Zero alarms | `tests`: `parseAlarms([])` | "No active alarms" |
 | Wrong shape / broken JSON / `{}` | Load new JSON | Rejected with a message (old data stays) / empty state |
 | Each DQ rule on and off | `npm test` | 28 tests pass |
+| Live AI on changed data | `tests/fixtures/modified-snapshot.json` via `test-webhook.mjs` and Load new JSON | Brief names High Temperature, Door Open and Generator; coverage passes (US-12.8) |
 
 ## US-10.3 — Browsers
 
