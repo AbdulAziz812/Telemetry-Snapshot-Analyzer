@@ -16,6 +16,11 @@ import { renderAlarms } from './ui/alarmsTable.js';
 import { renderAnalytics } from './ui/analytics.js';
 import { renderDataQuality } from './ui/dataQuality.js';
 import { openLoadDialog, toast } from './ui/loadDialog.js';
+import { renderRawJson } from './ui/rawJson.js';
+import { renderBriefLoading, renderBrief, renderBriefError } from './ui/aiBrief.js';
+import { buildSummary } from './ai/buildSummary.js';
+import { getBrief } from './ai/getBrief.js';
+import { checkCoverage } from './ai/coverage.js';
 
 const root = document.getElementById('app');
 const state = { config: null, model: null };
@@ -38,13 +43,29 @@ function render(model) {
     el('main', { class: 'main' },
       ...renderHeader(model, actions),
       renderKpis(model),
+      renderBriefLoading(),
       el('div', { class: 'grid-2' }, renderSiteComm(model), renderPower(model)),
       el('div', { class: 'grid-2 even' }, renderDcSolar(model), renderFuel(model)),
       renderAlarms(model),
       renderAnalytics(model),
       renderDataQuality(model),
+      renderRawJson(model),
     ),
   );
+  loadBrief(model);
+}
+
+/** Fill the brief panel; ignores late answers for a snapshot that was replaced meanwhile. */
+async function loadBrief(model, { force = false } = {}) {
+  const swap = (node) => { if (state.model === model) document.getElementById('brief')?.replaceWith(node); };
+  if (force) swap(renderBriefLoading());
+  const summary = buildSummary(model);
+  try {
+    const result = await getBrief(summary, { force });
+    swap(renderBrief(result, checkCoverage(result.brief, summary), () => loadBrief(model, { force: true })));
+  } catch (err) {
+    swap(renderBriefError(err.message, () => loadBrief(model, { force: true })));
+  }
 }
 
 function renderState(title, message, buttons) {

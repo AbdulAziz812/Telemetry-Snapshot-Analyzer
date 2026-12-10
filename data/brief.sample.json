@@ -1,0 +1,31 @@
+{
+  "_about": "A real brief returned by the n8n agent for data/snapshot.json. The dashboard shows it only when the live AI call fails AND the prompt + summary hash matches `key` exactly.",
+  "key": "2f009c918e7d44654275c366bcf00056aca174efefce2dd34ace609f7a5e3861",
+  "generatedAt": "2026-12-10T20:19:16.438+05:00",
+  "model": "gpt-4o-mini via n8n",
+  "brief": {
+    "healthy": [
+      "Harbor Ridge — HR-104 is currently operating on Solar + battery with the generator state Off.",
+      "All 3 / 3 solar strings are communicating, providing a solar output power of 1.09 kW.",
+      "The DC bus and battery bank are both reporting a stable voltage of 49.51 V.",
+      "Battery runtime today has reached 6h 13m with a current of -2.11 A.",
+      "Communication nodes for the Gateway, ATS, FUL, BIM, and SNMP are all Online.",
+      "The generator share is 23.09% of the 8h 05m total tracked time today."
+    ],
+    "needs_attention": [
+      "Minor Alarm: AC Supply Failure has been active for 13h 35m.",
+      "Event Alarm: Slave SIM Active has been active for 14h 20m.",
+      "The grid has been unavailable for 8:05 today with 14 recorded outages.",
+      "The generator has already run for 1h 52m today, yet fuel level reporting is currently suspicious.",
+      "The site is currently relying on Solar + battery as the primary power source."
+    ],
+    "do_not_trust": [
+      "Fuel volume (0 L): Reads 0 but the generator ran 1h 52m today.",
+      "Solar input power (0 kW): Power is 0 while current is 11.45 A.",
+      "Fuel temperature (-33.3 °C): -33.3 °C is outside the possible range (-20 to 80 °C).",
+      "PMM (power meter) (0): PMM (power meter) node is offline; its readings can't be trusted.",
+      "BAM (battery monitor) (0): BAM (battery monitor) node is offline; its readings can't be trusted.",
+      "Battery string cells (0 (16 values)): All battery cells read 0 V while the DC bus is 49.51 V."
+    ]
+  }
+}
