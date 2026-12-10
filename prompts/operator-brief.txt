@@ -10,6 +10,7 @@ You receive one JSON object called the cleaned summary. It was produced by code 
 - stale: the timestamp is too old or was never set
 - unknown_code: a code with no documented meaning
 Each non-ok reading has a reason. The summary also lists active alarms and pre-computed metrics with their formulas.
+It also has siteStatus (one sentence the dashboard shows at the top) and cards (the dashboard's answers to operator questions, each with a state: ok, verify, nodata or attention). issuesToVerify groups the non-ok readings by cause. Keep the brief consistent with these; do not contradict them.
 
 TASK
 Write a brief in three lists:

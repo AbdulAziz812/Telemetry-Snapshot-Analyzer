@@ -4,6 +4,7 @@
 import { get } from '../data/clean.js';
 import { formatNumber } from '../data/format.js';
 import { groupIssues } from '../data/issues.js';
+import { buildSiteView } from '../data/siteView.js';
 
 function reading(fields, path, labels, decimals = 2) {
   const v = get(fields, path);
@@ -18,11 +19,30 @@ function reading(fields, path, labels, decimals = 2) {
   return out;
 }
 
+/** Plain-English value text for a group of flagged readings: codes decoded, units kept. */
+function plainValues(g, labels) {
+  const key = g.path.split('.')[0];
+  const meta = labels.fields[g.path] ?? labels.fields[key] ?? {};
+  const decode = (v) => {
+    if (v == null || v === '') return 'empty';
+    if (key === 'comm_status') return labels.commStatus[v]?.text ?? String(v);
+    const bin = meta.binary && labels.binary[meta.binary]?.[String(v)];
+    if (bin) return bin;
+    return `${v}${g.unit && typeof v !== 'string' ? ` ${g.unit}` : ''}`;
+  };
+  if (g.status === 'missing') return `No data${g.values.length > 1 ? ` (${g.values.length} readings)` : ''}`;
+  const uniq = [...new Set(g.values.map(decode))];
+  if (g.values.length === 1) return uniq[0];
+  if (uniq.length === 1) return `${uniq[0]} on all ${g.values.length}`;
+  return `${uniq.slice(0, 3).join(', ')}${uniq.length > 3 ? ', …' : ''} (${g.values.length} readings)`;
+}
+
 const list = (fields, paths, labels) => paths.map((p) => reading(fields, p, labels));
 
 export function buildSummary(model) {
   const { clean, alarms, calc, labels } = model;
   const f = clean.fields;
+  const view = model.view ?? buildSiteView(model);
   const comm = get(f, 'comm_status');
   const site = [get(f, 'site_name').value, get(f, 'site_code').value].filter(Boolean).join(' — ') || 'Unknown site';
 
@@ -31,6 +51,12 @@ export function buildSummary(model) {
     classification: get(f, 'site_classification').value ?? null,
     updateTime: get(f, 'update_time').value ?? null,
     singleSnapshot: true,
+    siteStatus: view.status.text,
+    cards: [...view.headline, ...view.detail].map((c) => ({
+      question: c.title, answer: c.answer, state: c.state,
+      ...(c.meaning ? { meaning: c.meaning } : {}),
+      ...(c.rows.length ? { details: c.rows.map((r) => `${r.label}: ${r.value}`) } : {}),
+    })),
     communication: {
       status: { name: 'Communication', value: labels.commStatus[comm.value]?.text ?? String(comm.value ?? 'No data'), status: comm.status, ...(comm.reason ? { reason: comm.reason } : {}) },
       readings: list(f, ['data_miss_status', 'site_outage_status', 'time_diff'], labels),
@@ -48,12 +74,13 @@ export function buildSummary(model) {
       ...(m.check ? { crossCheck: m.check.text } : {}),
     })),
     dcBus: list(f, ['dc_voltage', 'rectifier_load_i', 'rectifier_battery_i', 'rectifier_current', 'battery_bank_voltage'], labels),
-    solar: list(f, ['rectifier_solar_current', 'rectifier_solar_power', 'rectifier_solar_input_current', 'rectifier_solar_input_power'], labels),
-    fuel: list(f, ['fuel_stats.volume', 'fuel_stats.capacity', 'fuel_temperature', 'fuel_consumption_today'], labels),
+    solar: list(f, ['rectifier_solar_current', 'rectifier_solar_power'], labels),
+    fuel: list(f, ['fuel_stats.volume', 'fuel_stats.capacity', 'fuel_stats.raw', 'fuel_consumption_today'], labels),
     alarms: alarms.map((a) => ({ threshold: a.threshold ?? 'No data', severity: a.severity, type: a.type, started: a.start, duration: a.duration ?? 'No data', status: a.status ?? 'No data' })),
+    issuesToVerify: view.problems.map((p) => ({ issue: p.title, status: p.status, fields: p.fields })),
     notTrusted: groupIssues(clean.issues, labels).map((g) => ({
       field: g.field,
-      value: g.values.length > 1 ? `${[...new Set(g.values.map(String))].slice(0, 3).join(', ')} (${g.values.length} values)` : String(g.values[0] ?? 'empty'),
+      value: plainValues(g, labels),
       status: g.status,
       reason: g.reason,
     })),
