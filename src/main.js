@@ -7,11 +7,8 @@ import { calculate } from './data/calculate.js';
 import { validateShape, parseJsonText } from './data/validate.js';
 import { el } from './ui/dom.js';
 import { renderSidebar, renderHeader } from './ui/header.js';
-import { renderKpis } from './ui/kpiCards.js';
-import { renderSiteComm } from './ui/siteComm.js';
-import { renderPower } from './ui/power.js';
-import { renderDcSolar } from './ui/dcSolar.js';
-import { renderFuel } from './ui/fuel.js';
+import { renderStatusBanner, renderHeadlineCards, renderDetailCards, fold } from './ui/cards.js';
+import { buildSiteView } from './data/siteView.js';
 import { renderAlarms } from './ui/alarmsTable.js';
 import { renderAnalytics } from './ui/analytics.js';
 import { renderDataQuality } from './ui/dataQuality.js';
@@ -29,7 +26,9 @@ export function buildModel(raw, config, meta) {
   const clean = cleanSnapshot(raw, config.rules, config.labels);
   const alarms = parseAlarms(clean.alarmsRaw, config.labels);
   const calc = calculate(clean, config.labels);
-  return { clean, alarms, calc, labels: config.labels, rules: config.rules, meta };
+  const model = { clean, alarms, calc, labels: config.labels, rules: config.rules, meta };
+  model.view = buildSiteView(model);
+  return model;
 }
 
 const actions = {
@@ -41,14 +40,14 @@ function render(model) {
   root.replaceChildren(
     renderSidebar(),
     el('main', { class: 'main' },
-      ...renderHeader(model, actions),
-      renderKpis(model),
-      renderBriefLoading(),
-      el('div', { class: 'grid-2' }, renderSiteComm(model), renderPower(model)),
-      el('div', { class: 'grid-2 even' }, renderDcSolar(model), renderFuel(model)),
+      renderHeader(model, model.view, actions),
+      renderStatusBanner(model.view),
+      renderHeadlineCards(model.view),
+      renderDetailCards(model.view),
       renderAlarms(model),
-      renderAnalytics(model),
-      renderDataQuality(model),
+      fold('brief', 'AI operator brief', 'Generating…', renderBriefLoading()),
+      fold('quality', 'Data quality', `${model.view.toVerify} issues to verify · ${model.clean.issues.length} flagged values`, renderDataQuality(model)),
+      fold('analytics', 'Data analytics', 'Formulas and cross-checks', renderAnalytics(model)),
       renderRawJson(model),
     ),
   );
@@ -63,10 +62,27 @@ async function loadBrief(model, { force = false } = {}) {
   try {
     const result = await getBrief(summary, { force });
     swap(renderBrief(result, checkCoverage(result.brief, summary), () => loadBrief(model, { force: true })));
+    const b = result.brief;
+    setFoldExtra('brief', `${b.healthy.length} healthy · ${b.needs_attention.length} need attention · ${b.do_not_trust.length} not to trust`);
   } catch (err) {
     swap(renderBriefError(err.message, () => loadBrief(model, { force: true })));
+    setFoldExtra('brief', 'Unavailable');
   }
 }
+
+function setFoldExtra(id, text) {
+  const node = document.querySelector(`#${id}-fold .fold-extra`);
+  if (node) node.textContent = text;
+}
+
+/** Links to a folded section open it first. */
+function openTarget() {
+  const target = location.hash && document.querySelector(location.hash);
+  const details = target?.closest('details');
+  if (details && !details.open) details.open = true;
+  target?.scrollIntoView({ block: 'start' });
+}
+window.addEventListener('hashchange', openTarget);
 
 function renderState(title, message, buttons) {
   root.replaceChildren(
