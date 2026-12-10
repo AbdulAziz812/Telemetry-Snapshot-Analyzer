@@ -220,7 +220,7 @@ table.tbl { width: 100%; border-collapse: collapse; }
   .grid-2, .grid-2.even { grid-template-columns: 1fr; }
 }
 @media (max-width: 860px) {
-  .app { grid-template-columns: 1fr; margin: 0; border-radius: 0; }
+  .app { grid-template-columns: minmax(0, 1fr); margin: 0; border-radius: 0; }
   .sidebar { position: static; height: auto; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -268,3 +268,48 @@ dialog.modal::backdrop { background: rgba(24, 24, 27, .35); }
 .pill-link { text-decoration: none; display: inline-flex; align-items: center; }
 .head-actions { align-items: center; }
 .gauge .flagged { stroke: var(--text-faint); stroke-dasharray: 4 6; stroke-width: 2; }
+
+/* ---------- AI brief (Sprint 3) ---------- */
+.brief-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.brief-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.brief-col { border: 1px solid var(--border); border-radius: var(--radius-inner); padding: 14px 16px; border-top-width: 3px; }
+.brief-col.col-ok { border-top-color: var(--tone-ok-fg); }
+.brief-col.col-warn { border-top-color: var(--tone-warn-fg); }
+.brief-col.col-bad { border-top-color: var(--tone-bad-fg); }
+.brief-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.brief-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; line-height: 1.5; color: var(--text); }
+.brief-list li::marker { color: var(--text-faint); }
+.brief-cover { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); }
+.skeleton { height: 12px; border-radius: 6px; margin: 10px 0; background: linear-gradient(90deg, var(--bg-subtle), var(--border), var(--bg-subtle)); background-size: 200% 100%; animation: shimmer 1.2s infinite linear; }
+.skeleton.short { width: 60%; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* ---------- Raw JSON panel ---------- */
+details.raw { margin-top: 0; }
+details.raw summary { cursor: pointer; font-weight: var(--fw-semibold); color: var(--text-strong); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.raw summary::-webkit-details-marker { display: none; }
+details.raw summary::after { content: "▾"; color: var(--text-muted); }
+details.raw[open] summary::after { content: "▴"; }
+details.raw pre { margin: 14px 0 0; max-height: 420px; overflow: auto; padding: 14px; border-radius: var(--radius-inner); background: var(--bg-subtle); font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--text); }
+
+/* ---------- Focus and small screens (US-5.9) ---------- */
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+@media (max-width: 1000px) { .brief-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .app { padding: 10px; }
+  .topbar { flex-wrap: wrap; }
+  .kpis { grid-template-columns: 1fr; }
+  .page-head h1 { font-size: 20px; }
+  .head-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .card { padding: 16px; }
+}
+@media (max-width: 860px) {
+  .sidebar { padding: 12px; gap: 6px; }
+  .brand { padding: 0 4px 6px; }
+  .sidebar .nav-label, .sidebar-foot { display: none; }
+  .sidebar .nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .sidebar .nav a { margin: 0; white-space: nowrap; padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); }
+  .sidebar .nav a.active::before { display: none; }
+  .sidebar .nav a .ico { display: none; }
+}
