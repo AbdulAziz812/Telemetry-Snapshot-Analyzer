@@ -1,0 +1,27 @@
+# Secrets and local config (never commit)
+.env
+.env.*
+!.env.example
+config/local.json
+
+# Dependencies, builds and caches
+node_modules/
+.next/
+dist/
+.cache/
+*.log
+
+# n8n local data
+.n8n/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Older Next.js prototype (kept on disk, not part of this repo)
+telemetry-dashboard/
+
+# Claude local settings
+.claude/settings.local.json

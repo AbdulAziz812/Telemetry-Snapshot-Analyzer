@@ -1,0 +1,298 @@
+# Scrum Plan — Site Telemetry Dashboard (Harbor Ridge — HR-104)
+
+Companion to [BRD.md](BRD.md). Every story traces back to a BRD requirement and to a line of the brief (see §7, Traceability).
+
+---
+
+## 1. Team and roles
+
+| Role | Who | Responsibility |
+|---|---|---|
+| Product Owner | Reviewer / hiring panel (proxy: candidate) | Owns the brief, accepts stories |
+| Scrum Master | Candidate | Keeps sprints on track, removes blockers |
+| Development team | Candidate | Builds, tests, documents |
+
+## 2. Sprint setup
+
+| Item | Value |
+|---|---|
+| Sprint length | 1 day |
+| Number of sprints | 3 |
+| Estimation | Story points (1 = trivial, 2 = small, 3 = medium) |
+| Total scope | 129 points |
+| Ceremonies (compressed) | Planning 15 min · Daily check 5 min · Review / demo 15 min · Retro 10 min |
+
+| Sprint | Goal | Points |
+|---|---|---|
+| Sprint 1 | Repo set up; load the JSON, clean it, parse alarms, render the five groups in the reference styling | 46 |
+| Sprint 2 | Full rules engine, analytics panel, data-quality list, load-new-JSON, n8n agent skeleton | 44 |
+| Sprint 3 | n8n agent complete, AI brief on page, security, QA, note, repo handover, design check, demo | 39 |
+
+## 3. Definition of Ready
+
+- Story has clear acceptance criteria.
+- Source JSON fields are identified.
+- Story is ≤ 3 points (split if larger).
+- Dependencies are known.
+
+## 4. Definition of Done
+
+- Acceptance criteria met and checked against `data/snapshot.json`.
+- No hardcoded verdicts; rules and limits come from `config/`.
+- No console errors; malformed input does not crash the page.
+- No URLs, gateway addresses, lock keys or API keys in the UI, prompt or repo.
+- Tested with the sample snapshot **and** at least one modified JSON.
+- Committed on the sprint branch with a story-ID message (e.g. `US-3.5: …`).
+- README / note updated if behaviour changed.
+
+---
+
+## 5. Epics
+
+| Epic | Name | Goal | BRD refs | Points |
+|---|---|---|---|---|
+| E1 | Project setup | Clean, understandable repo and run scripts | §14, NFR-06, NFR-11 | 4 |
+| E2 | Data ingestion | Auto-load, load new JSON, validation, empty states | FR-01…06 | 10 |
+| E3 | Cleaning and rules engine | Turn raw values into `{value, unit, status, reason}` | §8, FR-18 | 23 |
+| E4 | Alarm parsing | Alarms as structured, dynamic rows | FR-20…24 | 6 |
+| E5 | Dashboard UI | Header, KPIs and the five groups | FR-10…18 | 21 |
+| E6 | Data analytics | Four metrics with formulas, single-snapshot notice | FR-30…36 | 9 |
+| E7 | Data-quality list | All flagged fields with reasons | FR-40…43 | 5 |
+| E8 | AI operator brief (dashboard side) | Cleaned summary, prompt, brief on page, fallback | FR-50…57 | 12 |
+| E9 | Security and privacy | No sensitive data, safe rendering, key server-side | NFR-01…03 | 3 |
+| E10 | QA and verification | Numbers match JSON; works with other JSONs | §15 | 5 |
+| E11 | Documentation and demo | Note, README, demo script | §14 | 4 |
+| E12 | n8n AI agent | Webhook → AI agent → structured brief, exported to repo | FR-60…67 | 14 |
+| E13 | Repository and version control | Local git, safe ignores, story-linked commits, handover | FR-70…76 | 7 |
+| E14 | Visual design system | Colours and styling match the reference design via one tokens file | FR-80…83 | 6 |
+| | | | **Total** | **129** |
+
+---
+
+## 6. Product backlog — user stories
+
+Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
+
+### E1 — Project setup
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-1.1 | As a developer, I want a clear folder structure so the code is easy to understand. | Folders `data/ config/ src/{data,ai,ui} n8n/ prompts/ public/ scripts/ docs/` exist; README lists them. | 2 | M | 1 |
+| US-1.2 | As a reviewer, I want the raw snapshot stored unchanged so I can compare numbers. | `data/snapshot.json` is identical to the brief's JSON. | 1 | M | 1 |
+| US-1.3 | As a developer, I want one command to run the app locally. | `npm start` (or equivalent) serves the dashboard; importing the workflow into n8n Cloud is documented in README. | 1 | M | 1 |
+
+### E2 — Data ingestion
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-2.1 | As an operator, I want the dashboard to load the latest snapshot automatically so I see the site on open. | On open, `snapshot.json` is fetched like an API call and rendered with no user action. | 2 | M | 1 |
+| US-2.2 | As a reviewer, I want a "Load new JSON" button so I can test other snapshots. | Upload or paste a JSON → whole pipeline re-runs → all sections, analytics, quality list and AI brief update. | 3 | M | 2 |
+| US-2.3 | As a reviewer, I want invalid input rejected clearly so the page never breaks. | Bad JSON or wrong shape → message "Invalid file. Expected telemetry format."; previous data stays. | 2 | M | 2 |
+| US-2.4 | As a reviewer, I want to reset to the sample snapshot. | "Reset to sample" reloads `snapshot.json`. | 1 | S | 2 |
+| US-2.5 | As an operator, I want a clear empty state when no data exists. | No data → "No telemetry data received" + Retry; no 0s or stale values shown. | 1 | M | 2 |
+| US-2.6 | As a reviewer, I want to see which file is loaded and when. | Header shows source name and load time. | 1 | C | 2 |
+
+### E3 — Cleaning and rules engine
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-3.1 | As a developer, I want all rules and limits in a config file so they change without code edits. | `config/rules.json` holds DQ-01…DQ-15 thresholds; `config/labels.json` maps status → icon, colour, text. | 2 | M | 1 |
+| US-3.2 | As an operator, I want `--`, `N/A` and empty values shown as "No data". | All such values become `status: missing`, never counted as 0. | 2 | M | 1 |
+| US-3.3 | As a developer, I want text numbers converted to numbers. | `"22380"`, `"3"`, `"71.09"` are numeric after cleaning. | 1 | M | 1 |
+| US-3.4 | As a developer, I want every value as `{value, unit, status, reason}` so UI and AI share one model. | Clean output follows this shape for all displayed fields. | 3 | M | 1 |
+| US-3.5 | As an operator, I want impossible values flagged as invalid. | Fuel temp −33.3 °C, tenant kW −9807.06, out-of-range DC voltage → `invalid` with reason. | 2 | M | 2 |
+| US-3.6 | As an operator, I want stale times flagged. | Meter time 01 Jan 1970 → `stale`; update older than limit → `stale`. | 2 | M | 2 |
+| US-3.7 | As an operator, I want readings from offline nodes marked untrusted. | BAM = 0 → battery strings, `bam2_*` untrusted; PMM = 0 → meter / mains fields untrusted. | 2 | M | 2 |
+| US-3.8 | As an operator, I want contradictions flagged as suspicious. | Gen ran + fuel 0; solar current > 0 + input power 0; mains 0 + 50 Hz / PF 1; rectifier current 0 + load 26 A → `suspicious`. | 3 | M | 2 |
+| US-3.9 | As a security owner, I want HTML junk and sensitive data stripped. | HTML tags and empty markup removed; any URL, IP / gateway or lock key dropped. | 2 | M | 1 |
+| US-3.10 | As an operator, I want the power source decoded using the legend only. | `power_source` shown as "Solar + battery"; `power_sources` never shown as site data. | 1 | M | 1 |
+| US-3.11 | As a developer, I want unit tests for the rules. | Tests cover each DQ rule with the sample and edge cases (missing field, all-good values). | 3 | S | 2 |
+
+### E4 — Alarm parsing
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-4.1 | As an operator, I want alarms as rows with id, type, start, duration, severity, threshold, status. | Both snapshot alarms appear with all 7 fields. | 2 | M | 1 |
+| US-4.2 | As an operator, I want alarm text free of HTML. | Any markup in alarm fields is stripped. | 1 | M | 1 |
+| US-4.3 | As an operator, I want readable times and durations. | 48900 s → 13h 35m; 51600 s → 14h 20m; start shown as "09 Dec 2026, 00:40". | 1 | M | 1 |
+| US-4.4 | As an operator, I want severity shown by colour. | Minor = warning, Event = neutral; unknown severity = neutral default. | 1 | M | 1 |
+| US-4.5 | As an operator, I want any number of alarms shown. | Table renders N rows from the array; 0 → "No active alarms". | 1 | M | 1 |
+
+### E5 — Dashboard UI
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-5.1 | As an operator, I want a header with the site identity and overall state. | Shows "Harbor Ridge — HR-104", DG+Solar, brands, update time, comm status, issue count, alarm count. | 2 | M | 1 |
+| US-5.2 | As an operator, I want a Site and communication group. | Comm status, data-miss, outage, time diff, 6 node statuses, SNMP, SIM state, physical sensors. | 2 | M | 1 |
+| US-5.3 | As an operator, I want a Power source and runtimes group. | Current source, runtime bar (battery 6h 13m / gen 1h 52m / grid 0h 00m), availability, outages 14, generator state "Off". | 3 | M | 1 |
+| US-5.4 | As an operator, I want a DC bus and solar group. | DC 49.51 V, load 26.2 A, battery −2.1 A, DU currents, tenant modules, solar 3/3, 22.0 A, 1.09 kW, battery strings. | 3 | M | 1 |
+| US-5.5 | As an operator, I want a Fuel group. | Volume / capacity, raw, temperature, consumption, last refill, last theft, total theft. | 2 | M | 1 |
+| US-5.6 | As an operator, I want the Active alarms group. | Alarm table from E4 placed in the layout. | 2 | M | 1 |
+| US-5.7 | As an operator, I want each value's trust level visible. | Icon + colour + text per status; tooltip shows reason. | 2 | M | 2 |
+| US-5.8 | As an operator, I want a KPI row for the key numbers. | Power now, generator share, battery runtime, fuel %, solar strings. | 2 | S | 1 |
+| US-5.9 | As a user, I want the page usable on any screen and accessible. | Responsive grid; status never by colour alone; readable contrast. | 2 | S | 3 |
+| US-5.10 | As a reviewer, I want optional access to the raw JSON for checking. | Collapsed "View raw JSON" panel, closed by default; not the main view. | 1 | C | 3 |
+
+### E6 — Data analytics
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-6.1 | As an operator, I want the generator share of the day. | Shows 23.09 % = 6720 ÷ 29100; cross-check badge vs `gen_runtime_today_per`. | 2 | M | 2 |
+| US-6.2 | As an operator, I want battery runtime today. | Shows 6h 13m from 22380 s; matches `batt_runtime_today`. | 1 | M | 2 |
+| US-6.3 | As an operator, I want fuel volume versus tank capacity. | Shows 0 / 558 L (0 %) with "suspicious" flag and reason. | 2 | M | 2 |
+| US-6.4 | As an operator, I want solar strings communicating versus installed. | Shows 3 / 3 (100 %). | 1 | M | 2 |
+| US-6.5 | As a reviewer, I want each metric's formula and source fields. | Formula and field names shown under each card. | 1 | S | 2 |
+| US-6.6 | As a reviewer, I want to know trends are not possible. | Note: "Single snapshot. Trends cannot be calculated." No trend charts. | 1 | M | 2 |
+| US-6.7 | As an operator, I want charts to use only trusted values. | Flagged values never plotted as real data. | 1 | M | 2 |
+
+### E7 — Data-quality list
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-7.1 | As an operator, I want a list of every untrustworthy value. | Each row: field, value, status, reason. Includes fuel temp, tenant kW, meter 1970, battery cells, BAM offline, `--`, `N/A`. | 3 | M | 2 |
+| US-7.2 | As an operator, I want counts by status. | Badges: invalid / suspicious / stale / no data; total in header. | 1 | S | 2 |
+| US-7.3 | As an operator, I want the worst issues first. | Sorted invalid → suspicious → stale → no data. | 1 | S | 2 |
+
+### E8 — AI operator brief
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-8.1 | As a developer, I want a cleaned summary for the AI. | Object has site, update time, power now, runtimes, DC, solar, alarms, untrusted list; no raw junk or sensitive fields. | 3 | M | 3 |
+| US-8.2 | As a reviewer, I want the prompt in the repo. | `prompts/operator-brief.txt` exists; instructions only, no conclusions written in. | 2 | M | 3 |
+| US-8.4 | As an operator, I want a short brief on the page. | Box with Healthy / Needs attention / Do not trust, labelled "AI-generated". | 2 | M | 3 |
+| US-8.5 | As an operator, I want the page to work if the AI fails. | Loading state; on error "AI brief unavailable" + Retry; rest of page unaffected. | 2 | M | 3 |
+| US-8.6 | As a cost owner, I want the brief cached per snapshot. | Same snapshot → cached brief; new snapshot → new call. | 1 | C | 3 |
+| US-8.7 | As a reviewer, I want proof the brief matches the data. | Coverage check confirms it mentions AC supply failure, slave SIM, solar-battery source and ≥ 2 untrusted values; warns if not. | 2 | S | 3 |
+
+### E9 — Security and privacy
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-9.1 | As a security owner, I want no production URLs, gateway addresses or lock keys anywhere. | Repo, UI and prompt scanned; none found. | 1 | M | 3 |
+| US-9.2 | As a security owner, I want uploaded JSON rendered safely. | All text set via `textContent` or escaped; no script injection. | 1 | M | 2 |
+| US-9.3 | As a security owner, I want the AI key kept secret. | Key only in n8n's credential store; webhook URL in git-ignored local config; example config has placeholders. | 1 | M | 3 |
+
+### E10 — QA and verification
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-10.1 | As a reviewer, I want every number on screen to match the JSON. | Checklist ticks each displayed value against its source field. | 2 | M | 3 |
+| US-10.2 | As a reviewer, I want proof nothing is hardcoded. | Tested with modified JSONs: extra alarms, missing fields, all-good values, new severity. | 2 | M | 3 |
+| US-10.3 | As a user, I want it to work in common browsers. | Smoke test in Chrome and Edge / Firefox. | 1 | S | 3 |
+
+### E11 — Documentation and demo
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-11.1 | As a reviewer, I want a one-page note. | `docs/analysis-note.md`: assumptions, formulas, rules, excluded fields. | 2 | M | 3 |
+| US-11.2 | As a reviewer, I want a README. | How to run, architecture, how to load a new JSON, AI setup. | 1 | M | 3 |
+| US-11.3 | As a reviewer, I want a short demo. | Script: dashboard → numbers vs JSON → load new JSON → AI brief. | 1 | M | 3 |
+
+### E12 — n8n AI agent
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-12.1 | As a developer, I want the n8n Cloud workspace ready for the agent. | Owner's n8n Cloud workspace in use; LLM credential added there by the owner; steps in README. | 1 | M | 2 |
+| US-12.2 | As a developer, I want a webhook that receives the dashboard's request. | Webhook node accepts `POST {prompt, summary}`; missing field → 400; CORS "Allowed Origins" = dashboard origin; Header Auth token required (token in git-ignored local config). | 2 | M | 2 |
+| US-12.3 | As an operator, I want an AI agent that reads the cleaned summary with the repo prompt. | AI Agent / LLM node: system message = `prompt` from request (text of `prompts/operator-brief.txt`), input = `summary`; model credential only in n8n credential store. | 3 | M | 2 |
+| US-12.4 | As a developer, I want the brief in a fixed structure. | Output parser enforces `{healthy: [], needs_attention: [], do_not_trust: []}`; invalid output is retried once, then returns an error. | 2 | M | 3 |
+| US-12.5 | As an operator, I want clear responses and errors. | Respond to Webhook returns the JSON brief; error branch returns `{error}` with non-200 status; timeout ≤ 30 s. | 2 | M | 3 |
+| US-12.6 | As an operator, I want the dashboard to call the agent. | `src/ai/getBrief.js` reads the webhook URL from local config, sends prompt + summary, renders the response. | 1 | M | 3 |
+| US-12.7 | As a reviewer, I want the agent in the repo. | Workflow exported to `n8n/workflow.json` **without credentials**; README has import and credential setup steps. | 1 | M | 3 |
+| US-12.8 | As a reviewer, I want proof the agent works on other data. | Tested with the sample and a modified JSON; coverage check (US-8.7) passes for the sample. | 2 | M | 3 |
+
+### E13 — Repository and version control
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-13.1 | As a developer, I want a local git repo with safe ignores from the start. | `git init` on `main`; `.gitignore` covers `.env`, local config, `node_modules/`, caches, n8n data; `.env.example` / example config committed. | 1 | M | 1 |
+| US-13.2 | As a reviewer, I want a clean branch history. | Branch per sprint (`sprint-1…3`), merged into `main` at each sprint review. | 1 | S | 1 |
+| US-13.3 | As a reviewer, I want commits I can trace to stories. | Every commit message starts with its story ID, e.g. `US-4.1: parse alarms into rows`. | 1 | S | 1 |
+| US-13.4 | As a reviewer, I want the prompt versioned in the repo. | `prompts/operator-brief.txt` committed; every prompt change is a commit; n8n uses this text. | 1 | M | 3 |
+| US-13.5 | As a security owner, I want a check before anything is pushed. | `scripts/check-secrets` scans files and history for keys, credentials, URLs, gateway addresses, lock keys and `.env`; must pass clean. | 2 | M | 3 |
+| US-13.6 | As the project owner, I want the repo ready to push myself. | Handover checklist in README: create a **private** GitHub repo, add remote, push, invite reviewers. Claude does not create or push to any remote. | 1 | M | 3 |
+
+### E14 — Visual design system
+
+| ID | User story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-14.1 | As a reviewer, I want the dashboard to use the reference colours. | `public/styles/tokens.css` holds every colour, radius, shadow and font size from `docs/design/DESIGN-TOKENS.md`; component CSS uses only tokens (no raw hex). | 2 | M | 1 |
+| US-14.2 | As a reviewer, I want components styled like the reference. | KPI cards, pills, buttons, dropdown chips, tables, bars and donut follow `DESIGN-TOKENS.md` §6. | 2 | M | 1 |
+| US-14.3 | As an operator, I want statuses and severities in the reference palette. | Status and severity colours follow `DESIGN-TOKENS.md` §4, always with icon + text. | 1 | M | 2 |
+| US-14.4 | As a reviewer, I want proof the styling matches. | Side-by-side screenshot of the dashboard vs the reference; colour mismatches fixed in tokens only. | 1 | S | 3 |
+
+---
+
+## 7. Sprint backlog
+
+### Sprint 1 — Repo, load, clean, render (46 pts)
+**Goal:** the repo is set up and the reviewer can open the page and see Harbor Ridge in five groups with parsed alarms.
+
+US-13.1, US-13.2, US-13.3, US-14.1, US-14.2, US-1.1, US-1.2, US-1.3, US-2.1, US-3.1, US-3.2, US-3.3, US-3.4, US-3.9, US-3.10, US-4.1, US-4.2, US-4.3, US-4.4, US-4.5, US-5.1, US-5.2, US-5.3, US-5.4, US-5.5, US-5.6, US-5.8
+
+**Review demo:** open dashboard → KPI row → five groups → alarms table with 2 rows. Merge `sprint-1` into `main`.
+
+### Sprint 2 — Rules, analytics, data quality, n8n skeleton (44 pts)
+**Goal:** every bad value is flagged with a reason; analytics and data-quality list are complete; new JSON can be loaded; the n8n agent answers a test request.
+
+US-2.2, US-2.3, US-2.4, US-2.5, US-2.6, US-3.5, US-3.6, US-3.7, US-3.8, US-3.11, US-5.7, US-6.1, US-6.2, US-6.3, US-6.4, US-6.5, US-6.6, US-6.7, US-7.1, US-7.2, US-7.3, US-9.2, US-12.1, US-12.2, US-12.3, US-14.3
+
+**Review demo:** analytics cards with formulas → data-quality list → load a modified JSON → n8n test call returns a draft brief. Merge `sprint-2` into `main`.
+
+### Sprint 3 — AI brief, hardening, delivery (39 pts)
+**Goal:** n8n agent complete and exported, AI brief on the page, secure, verified, documented, repo ready for handover.
+
+US-5.9, US-5.10, US-8.1, US-8.2, US-8.4, US-8.5, US-8.6, US-8.7, US-12.4, US-12.5, US-12.6, US-12.7, US-12.8, US-9.1, US-9.3, US-10.1, US-10.2, US-10.3, US-11.1, US-11.2, US-11.3, US-13.4, US-13.5, US-13.6, US-14.4
+
+**Review demo:** full walkthrough → AI brief from n8n → coverage check passes → secrets check passes. Merge `sprint-3` into `main`; hand the repo to the owner to push.
+
+---
+
+## 8. Traceability — brief → stories
+
+| Brief requirement | Stories |
+|---|---|
+| One page that loads this JSON | US-2.1 |
+| Five groups: site & comm, power & runtimes, DC bus & solar, fuel, active alarms | US-5.2, US-5.3, US-5.4, US-5.5, US-5.6 |
+| Do not dump the raw object as the main view | US-5.10, DoD |
+| Generator share of the day | US-6.1 |
+| Battery runtime today | US-6.2 |
+| Fuel volume versus tank capacity | US-6.3 |
+| Solar strings communicating versus installed | US-6.4 |
+| Data-quality list (impossible values, `--`, `N/A`, stale meter time) | US-3.2, US-3.5, US-3.6, US-7.1 |
+| Send cleaned snapshot to an LLM or n8n agent | US-8.1, US-12.2, US-12.3, US-12.6 |
+| Brief: healthy, needs attention, values not to trust | US-8.4, US-12.4 |
+| Keep the prompt in the repo | US-8.2, US-12.3, US-13.4 |
+| n8n agent reproducible by the reviewer | US-12.7 |
+| Repo is clean, traceable and has no secrets | US-13.1, US-13.3, US-13.5, US-13.6 |
+| Treat the file as the API response; live feed same shape | US-2.1, US-2.2, US-2.3 |
+| Do not hardcode conclusions that ignore the JSON | US-3.1, US-8.2, US-10.2 |
+| Strip presentation junk / HTML / empty markup | US-3.9, US-4.2 |
+| Parse alarms: id, type, start, duration, severity, threshold, status | US-4.1, US-4.3 |
+| Flag bad measurements instead of charting them | US-3.5, US-3.7, US-5.7, US-6.7 |
+| Fuel temp −33.3 °C, tenant kW ≈ −9807, meter 1970, battery cells 0, BAM offline | US-3.5, US-3.6, US-3.7, US-7.1, US-10.1 |
+| `power_sources` only as code legend | US-3.10 |
+| No production URLs, gateway addresses or lock keys in UI or prompt | US-3.9, US-9.1 |
+| Site name stays "Harbor Ridge — HR-104" | US-5.1 |
+| Day 1: load JSON, five groups, alarm list | Sprint 1 |
+| Day 2: analytics panel and data-quality list | Sprint 2 |
+| Day 3: AI brief mentions AC failure, slave SIM, solar-battery, ≥ 2 untrusted values | US-8.7, Sprint 3 |
+| Short demo of the numbers against the JSON | US-10.1, US-11.3 |
+| Reviewer sees Harbor Ridge without reading the JSON | US-5.1…5.8, US-10.1 |
+| One-page note: assumptions, formulas, excluded fields | US-11.1 |
+| Single snapshot; say when a trend cannot be computed | US-6.6 |
+| Owner's request: match the reference design's colours and styling | US-14.1, US-14.2, US-14.3, US-14.4 |
+
+**Result:** every line of the brief maps to at least one story.
+
+---
+
+## 9. Risks tracked in sprints
+
+| Risk | Watch in | Response |
+|---|---|---|
+| Rules engine takes longer than planned | Sprint 2 | Drop US-2.6, US-7.3 (Could / Should) first |
+| AI model access or cost issue | Sprint 2 | Swap the model in the n8n credential / LLM node; fallback message keeps the demo working |
+| n8n Cloud setup or webhook auth takes longer | Sprint 2 | Started in Sprint 2 so Sprint 3 only finishes it; fallback message keeps the demo working |
+| Secret committed by mistake | Every sprint | `.gitignore` from Sprint 1; US-13.5 check before handover |
+| Time runs short | Sprint 3 | Drop US-5.10, US-8.6, US-10.3 first; then US-13.2, US-13.3 — no Must story is dropped |

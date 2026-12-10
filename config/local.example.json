@@ -1,0 +1,4 @@
+{
+  "aiWebhookUrl": "https://YOUR-WORKSPACE.app.n8n.cloud/webhook/REPLACE_ME",
+  "aiWebhookToken": "REPLACE_ME"
+}
