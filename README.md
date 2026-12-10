@@ -40,14 +40,42 @@ snapshot.json ─► load ─► clean (rules.json) ─► alarms ─► calcula
 - Only `src/data/load.js` needs to change when the live feed replaces the snapshot.
 - All text from the JSON is inserted with `textContent`, so it is always escaped.
 
+## Tests
+
+```
+npm test
+```
+
+The tests cover every data-quality rule (DQ-01…DQ-16), alarm parsing, the calculations and the shape validation. They run against the sample snapshot and against changed copies of it.
+
 ## AI agent (n8n Cloud)
 
-Set up in Sprint 2 and 3:
+The workflow is `n8n/workflow.json`:
 
-1. Import `n8n/workflow.json` into your n8n Cloud workspace.
-2. Add your LLM credential in n8n.
-3. Copy `config/local.example.json` to `config/local.json`.
-4. Put the webhook URL and token into `config/local.json`. Git ignores this file, so it is never committed.
+```
+Webhook → Validate request → Is valid?
+  yes → Operator brief agent (chat model + brief format) → 200 {brief}
+        agent error → 502
+  no  → 400 {error}
+```
+
+The prompt lives only in `prompts/operator-brief.txt`. The dashboard sends that text with each request, so n8n never keeps its own copy.
+
+**Setup (done once, by the owner, in n8n Cloud):**
+
+1. **Workflows → Import from file** → choose `n8n/workflow.json`.
+2. **Webhook node → Credential → Create new → Header Auth**:
+   - Name: `X-Brief-Token`
+   - Value: a long random string
+3. **Chat model node → Credential**: add your LLM API key. The default model is `gpt-4o-mini`. To use another provider, swap this node; nothing else changes.
+4. **Webhook node → Allowed Origins** stays at `http://localhost:5173`.
+5. **Save**, then turn the workflow **Active**. Copy the **Production URL** from the Webhook node.
+6. Copy `config/local.example.json` to `config/local.json`. Fill in:
+   - `aiWebhookUrl`: the Production URL
+   - `aiWebhookToken`: the same random string as in step 2
+
+   Git ignores this file, so it is never committed.
+7. Test it with `node scripts/test-webhook.mjs`. It should print `HTTP 200` and a brief.
 
 ## Repository
 
