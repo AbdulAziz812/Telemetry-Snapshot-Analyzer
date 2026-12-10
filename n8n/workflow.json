@@ -1,0 +1,155 @@
+{
+  "name": "Harbor Ridge — Operator Brief Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "operator-brief",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "http://localhost:5173"
+        }
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "webhookId": "operator-brief"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate the dashboard request: { prompt: string, summary: object }\nconst body = $input.first().json.body ?? {};\nconst errors = [];\nif (typeof body.prompt !== 'string' || body.prompt.trim().length < 20) errors.push('prompt is missing');\nif (!body.summary || typeof body.summary !== 'object' || Array.isArray(body.summary)) errors.push('summary is missing');\nconst size = JSON.stringify(body).length;\nif (size > 100000) errors.push('request too large');\nreturn [{ json: {\n  valid: errors.length === 0,\n  error: errors.join('; '),\n  prompt: body.prompt ?? '',\n  summaryText: errors.length ? '' : JSON.stringify(body.summary)\n} }];"
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000002",
+      "name": "Validate request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "c0a1b2c3-0000-4000-8000-000000000010",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000003",
+      "name": "Is valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Cleaned summary:\n{{ $json.summaryText }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "={{ $json.prompt }}"
+        }
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000004",
+      "name": "Operator brief agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [680, 200],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": { "__rl": true, "value": "gpt-4o-mini", "mode": "list", "cachedResultName": "gpt-4o-mini" },
+        "options": { "temperature": 0.2, "timeout": 25000 }
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000005",
+      "name": "Chat model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [620, 440]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"healthy\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n    \"needs_attention\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n    \"do_not_trust\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } }\n  },\n  \"required\": [\"healthy\", \"needs_attention\", \"do_not_trust\"],\n  \"additionalProperties\": false\n}"
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000006",
+      "name": "Brief format",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [800, 440]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ brief: $json.output, generatedAt: $now.toISO() }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000007",
+      "name": "Respond: brief",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1020, 160]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'AI brief unavailable' }) }}",
+        "options": { "responseCode": 502 }
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000008",
+      "name": "Respond: AI error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1020, 320]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: $json.error }) }}",
+        "options": { "responseCode": 400 }
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000009",
+      "name": "Respond: bad request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [680, 520]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Validate request", "type": "main", "index": 0 }]] },
+    "Validate request": { "main": [[{ "node": "Is valid?", "type": "main", "index": 0 }]] },
+    "Is valid?": {
+      "main": [
+        [{ "node": "Operator brief agent", "type": "main", "index": 0 }],
+        [{ "node": "Respond: bad request", "type": "main", "index": 0 }]
+      ]
+    },
+    "Operator brief agent": {
+      "main": [
+        [{ "node": "Respond: brief", "type": "main", "index": 0 }],
+        [{ "node": "Respond: AI error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Chat model": { "ai_languageModel": [[{ "node": "Operator brief agent", "type": "ai_languageModel", "index": 0 }]] },
+    "Brief format": { "ai_outputParser": [[{ "node": "Operator brief agent", "type": "ai_outputParser", "index": 0 }]] }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 30
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "note": "Exported without credentials. After import: attach a Header Auth credential to Webhook and an LLM credential to Chat model."
+  }
+}

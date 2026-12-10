@@ -224,3 +224,47 @@ table.tbl { width: 100%; border-collapse: collapse; }
   .sidebar { position: static; height: auto; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------- Analytics (Sprint 2) ---------- */
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+.metric { border: 1px solid var(--border); border-radius: var(--radius-inner); padding: 16px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.metric > .stack, .metric > .meter { align-self: stretch; }
+.metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
+.metric-label { color: var(--text); font-weight: 500; }
+.metric-big { font-size: var(--fs-kpi); font-weight: var(--fw-semibold); color: var(--text-strong); letter-spacing: -.02em; }
+.metric-sub { font-size: var(--fs-small); color: var(--text-muted); }
+.metric-reason { font-size: var(--fs-small); color: var(--tone-warn-fg); line-height: 1.4; }
+.formula { margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--border); width: 100%; font-size: var(--fs-small); color: var(--text-muted); display: grid; gap: 3px; line-height: 1.45; word-break: break-word; }
+.formula .f-key { color: var(--text-faint); }
+.meter { height: 10px; border-radius: var(--radius-pill); background: var(--bg-subtle); overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--primary); border-radius: var(--radius-pill); }
+.meter-flag { background: repeating-linear-gradient(45deg, var(--tone-none-bg), var(--tone-none-bg) 4px, var(--bg-card) 4px, var(--bg-card) 8px); border: 1px dashed var(--text-faint); }
+
+/* ---------- Data quality ---------- */
+.dq-counts { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.dq-count { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border: 1px solid var(--border); border-radius: var(--radius-pill); }
+.tbl-wrap td { white-space: normal; vertical-align: top; }
+.dq-field { font-weight: 500; color: var(--text); }
+.dq-path { font-size: var(--fs-small); color: var(--text-faint); font-family: ui-monospace, Consolas, monospace; }
+.dq-reason { color: var(--text); line-height: 1.45; min-width: 240px; }
+.dq-extra { font-size: var(--fs-small); color: var(--text-muted); margin-top: 3px; }
+.dq-rule { color: var(--text-muted); font-size: var(--fs-small); }
+
+/* ---------- Load JSON dialog ---------- */
+dialog.modal { border: 0; padding: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-pop); width: min(560px, 92vw); color: var(--text); font: inherit; }
+dialog.modal::backdrop { background: rgba(24, 24, 27, .35); }
+.modal-body { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.modal-body h2 { font-size: 16px; color: var(--text-strong); }
+.modal-body p { color: var(--text-muted); }
+.modal-body textarea { width: 100%; min-height: 160px; resize: vertical; border: 1px solid var(--border); border-radius: var(--radius-inner); background: var(--bg-subtle); padding: 10px 12px; font: 12px ui-monospace, Consolas, monospace; color: var(--text); }
+.modal-body textarea:focus, .modal-body input:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
+.drop { border: 1px dashed var(--border); border-radius: var(--radius-inner); padding: 14px; display: flex; align-items: center; gap: 12px; background: var(--bg-card); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.form-error { color: var(--tone-bad-fg); background: var(--tone-bad-bg); border-radius: var(--radius-inner); padding: 8px 12px; font-size: var(--fs-small); }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 10px 16px; border-radius: var(--radius-pill); background: var(--text-strong); color: var(--text-on-primary); font-size: var(--fs-body); box-shadow: var(--shadow-pop); z-index: 10; }
+
+@media (max-width: 1200px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .metrics { grid-template-columns: 1fr; } }
+.pill-link { text-decoration: none; display: inline-flex; align-items: center; }
+.head-actions { align-items: center; }
+.gauge .flagged { stroke: var(--text-faint); stroke-dasharray: 4 6; stroke-width: 2; }

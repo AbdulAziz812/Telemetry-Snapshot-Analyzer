@@ -20,9 +20,11 @@ function gauge(m) {
     return s;
   };
   svg.append(ring('track'));
-  if (pct > 0) svg.append(ring('fill', (pct / 100) * c));
+  // Only trusted values are drawn (US-6.7); a flagged level shows a dashed ring instead.
+  if (m.status !== 'ok') svg.append(ring('flagged'));
+  else if (pct > 0) svg.append(ring('fill', (pct / 100) * c));
   return el('div', { class: 'gauge', role: 'img', 'aria-label': `Fuel level ${m.text ?? 'no data'}` }, svg,
-    el('div', { class: 'center' }, el('div', {}, el('div', { class: 'big num' }, m.status === 'missing' ? '—' : m.text), el('div', { class: 'sub' }, 'of capacity'))));
+    el('div', { class: 'center' }, el('div', {}, el('div', { class: 'big num' }, m.status === 'missing' ? '—' : m.text), el('div', { class: 'sub' }, m.status === 'ok' ? 'of capacity' : 'not trusted'))));
 }
 
 export function renderFuel({ clean, calc, labels }) {

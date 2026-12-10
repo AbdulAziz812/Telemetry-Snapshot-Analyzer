@@ -55,6 +55,7 @@
     "data_miss_status":                { "label": "Data missing", "binary": "flag" },
     "site_outage_status":              { "label": "Site outage", "binary": "flag" },
     "power_source":                    { "label": "Current power source" },
+    "power_sources_used":              { "label": "Source runtime today", "unit": "s" },
     "power_availability":              { "label": "Grid availability today" },
     "power_unavailability":            { "label": "Grid unavailable today" },
     "no_outages":                      { "label": "Outages today" },
