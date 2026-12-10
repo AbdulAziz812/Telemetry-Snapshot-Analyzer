@@ -1,0 +1,76 @@
+/* Design tokens — the ONLY place raw colours live (FR-81).
+   Source: docs/design/DESIGN-TOKENS.md, sampled from docs/design/reference-dashboard.webp */
+
+:root {
+  /* Surfaces */
+  --bg-page: #F4F4F6;
+  --bg-app: #FAFAFA;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F6F6F7;
+  --border: #EEEEF0;
+  --grid-line: #F1F1F3;
+
+  /* Text */
+  --text-strong: #18181B;
+  --text: #27272A;
+  --text-muted: #71717A;
+  --text-faint: #A1A1AA;
+  --text-on-primary: #FFFFFF;
+
+  /* Brand and accents */
+  --primary: #F47A3A;
+  --primary-hover: #E8662A;
+  --primary-gradient: linear-gradient(135deg, #FF9A5C 0%, #F26B2E 100%);
+  --primary-soft: #FCE4D6;
+  --primary-tint: #FFF3EC;
+  --pink: #F0567F;
+  --magenta: #D94FE6;
+  --purple: #8B7CF6;
+  --green: #5CD67A;
+  --cyan: #2EC4E6;
+  --olive: #C2C54A;
+
+  /* Heatmap scale */
+  --heat-1: #FCE7DB;
+  --heat-2: #F9C9AE;
+  --heat-3: #F6A47A;
+  --heat-4: #F27A3A;
+
+  /* Status tones (DESIGN-TOKENS §4) — fg / bg pairs */
+  --tone-ok-fg: #1F9D45;        --tone-ok-bg: #E8F8EC;
+  --tone-warn-fg: #E8662A;      --tone-warn-bg: #FEEEE4;
+  --tone-bad-fg: #E03E6B;       --tone-bad-bg: #FDE8EE;
+  --tone-none-fg: #71717A;      --tone-none-bg: #F3F4F6;
+  --tone-stale-fg: #7C6CF0;     --tone-stale-bg: #EFEDFE;
+  --tone-untrusted-fg: #C23FD4; --tone-untrusted-bg: #FAE8FC;
+  --tone-code-fg: #1AA6C9;      --tone-code-bg: #E3F6FC;
+  --tone-info-fg: #1AA6C9;      --tone-info-bg: #E3F6FC;
+
+  /* Power-source colours in charts */
+  --src-batt: var(--green);
+  --src-gen: var(--primary);
+  --src-grid: var(--cyan);
+  --src-solar: var(--olive);
+  --src-other: #D4D4D8;
+
+  /* Shape */
+  --radius-card: 14px;
+  --radius-inner: 10px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px rgba(16, 24, 40, .04);
+  --shadow-button: 0 6px 16px rgba(244, 122, 58, .35);
+  --shadow-pop: 0 8px 24px rgba(16, 24, 40, .08);
+
+  /* Spacing */
+  --gap: 16px;
+  --pad-card: 20px;
+
+  /* Type */
+  --font: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fs-title: 24px;
+  --fs-card-title: 14px;
+  --fs-kpi: 28px;
+  --fs-body: 13px;
+  --fs-small: 11px;
+  --fw-semibold: 600;
+}
