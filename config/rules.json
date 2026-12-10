@@ -1,0 +1,69 @@
+{
+  "_about": "Data-quality rules DQ-01…DQ-15. Limits live here so they change without code edits. Sprint 1 applies DQ-01, DQ-02 and the security strip; the rest are applied in Sprint 2.",
+
+  "missingTokens": ["--", "-", "N/A", "NA", "n/a", "null", "NULL", "", "undefined"],
+
+  "limits": {
+    "temperatureC": { "min": -20, "max": 80, "rule": "DQ-03" },
+    "powerKwMin": { "min": 0, "rule": "DQ-04" },
+    "dcVoltageV": { "min": 40, "max": 60, "rule": "DQ-05" },
+    "staleBeforeYear": { "year": 2000, "rule": "DQ-06" },
+    "freshnessMinutes": { "max": 30, "rule": "DQ-07" }
+  },
+
+  "fieldGroups": {
+    "temperature": ["temperature_rectifier", "temperature_battery", "temperature_ambient", "fuel_temperature", "coolant_temp"],
+    "powerKw": ["kw_tenent_module_dci", "tentnt_kw", "rectifier_solar_power", "rectifier_solar_input_power"],
+    "dcVoltage": ["rectifier_voltage", "dc_voltage", "systemVoltage", "battery_bank_voltage", "tbv_rectifier_tenent_dc_voltage"],
+    "timestamps": ["update_time", "meter_update_time_formated"]
+  },
+
+  "nodeOwnership": {
+    "_rule": "DQ-08: when a node status is 0, readings it owns are untrusted.",
+    "node_bam_status": { "name": "BAM (battery monitor)", "owns": ["battery_strings_v", "bam2_string4", "bam2_tbv"] },
+    "node_pmm_status": { "name": "PMM (power meter)", "owns": ["main_voltage_phase", "main_current_phase", "cp_power_factor", "cp_kwh", "cp_kvarh_pm", "cp_frequency_pm", "meter_update_time_formated"] },
+    "node_ful_status": { "name": "FUL (fuel sensor)", "owns": ["fuel_stats", "fuel_temperature", "fuel_consumption_today", "fuel_consumption_month"] },
+    "node_ats_status": { "name": "ATS (transfer switch)", "owns": ["ats_kwh"] },
+    "node_gtw_status": { "name": "Gateway", "owns": [] },
+    "node_bim_status": { "name": "BIM", "owns": [] }
+  },
+
+  "contradictions": {
+    "_rule": "DQ-09…DQ-13, applied in Sprint 2",
+    "batteryCellsZeroWhileDcAboveV": 40,
+    "genRanButFuelZero": true,
+    "currentWithoutPower": true,
+    "mainsZeroButFreqOrPf": true,
+    "rectifierZeroWhileLoad": true
+  },
+
+  "knownCodes": {
+    "_rule": "DQ-14: values outside these sets are 'unknown_code'",
+    "rectifier_lock_status": [0, 1],
+    "rectifier_door_status": [0, 1],
+    "door1_status": [0, 1],
+    "door_db_status": [0, 1],
+    "fuel_enclosure": [0, 1],
+    "smoke": [0, 1],
+    "water": [0, 1],
+    "e_fence_alarm": [0, 1],
+    "atw_vibration_1": [0, 1],
+    "atw_vibration_2": [0, 1],
+    "genset_state": [0, 1],
+    "snmp_status": [0, 1],
+    "data_miss_status": [0, 1],
+    "site_outage_status": [0, 1]
+  },
+
+  "security": {
+    "_rule": "Never shown or sent: URLs, IP / gateway addresses, lock keys, image links.",
+    "dropKeyPatterns": ["url", "link", "href", "image", "img", "ip_address", "gateway_ip", "gateway_address", "lock_key", "password", "token", "secret", "api_key"],
+    "dropValuePatterns": ["https?://", "\\b\\d{1,3}(?:\\.\\d{1,3}){3}\\b", "www\\."]
+  },
+
+  "hiddenFields": {
+    "_about": "Kept out of the site view (see BRD §12).",
+    "legendOnly": ["power_sources"],
+    "notShown": ["rectifier_state", "panel_port_array"]
+  }
+}
