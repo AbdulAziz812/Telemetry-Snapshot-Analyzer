@@ -9,6 +9,13 @@ const DAY_SEC = 24 * 3600;
 const metric = (key, label, fields) => ({ key, label, value: null, unit: null, text: null, status: 'ok', reason: null, formula: null, ...fields });
 const missing = (key, label, reason, formula) => metric(key, label, { status: 'missing', reason, formula });
 
+/** Compare our calculation with the value the payload reports. */
+function crossCheck(ours, reported, tolerance, show, field) {
+  if (reported == null) return { status: 'missing', text: `${field} not reported` };
+  const ok = Math.abs(ours - reported) <= tolerance;
+  return { status: ok ? 'ok' : 'suspicious', text: ok ? `Matches ${field} (${show(reported)})` : `Differs from ${field} (${show(reported)})` };
+}
+
 /** Seconds per source code from `power_sources_used` (string seconds are already coerced). */
 export function runtimeBreakdown(fields, labels) {
   const used = fields.power_sources_used;
@@ -54,25 +61,30 @@ export function calculate(clean, labels) {
   // Generator share of tracked time (FR-30)
   const genSec = secOf('GEN');
   const reported = get(fields, 'gen_runtime_today_per');
-  const genShare = genSec == null || !trackedSec
+  const genPct = genSec != null && trackedSec ? (genSec / trackedSec) * 100 : null;
+  const genShare = genPct == null
     ? missing('genShare', 'Generator share', 'Generator or tracked runtime not reported', 'GEN ÷ (sum of power_sources_used)')
     : metric('genShare', 'Generator share', {
-        value: (genSec / trackedSec) * 100,
+        value: genPct,
         unit: '%',
-        text: `${((genSec / trackedSec) * 100).toFixed(2)}%`,
-        formula: `${genSec} s ÷ ${trackedSec} s tracked`,
+        text: `${genPct.toFixed(2)}%`,
+        formula: `GEN ${genSec} s ÷ ${trackedSec} s tracked (all sources)`,
+        sources: ['power_sources_used.GEN', 'power_sources_used.*'],
         secondary: `${((genSec / DAY_SEC) * 100).toFixed(1)}% of 24 h`,
-        reported: typeof reported.value === 'number' ? reported.value : null,
+        check: crossCheck(genPct, typeof reported.value === 'number' ? reported.value : null, 0.05, (n) => `${n}%`, 'gen_runtime_today_per'),
       });
 
   // Battery runtime today (FR-31)
   const battSec = secOf('BATT') ?? hmToSeconds(get(fields, 'batt_runtime_today').value);
+  const battReported = hmToSeconds(get(fields, 'batt_runtime_today').value);
   const battery = battSec == null
     ? missing('battery', 'Battery runtime', 'Battery runtime not reported', 'power_sources_used.BATT')
     : metric('battery', 'Battery runtime', {
         value: battSec, unit: 's', text: formatDuration(battSec),
-        formula: `power_sources_used.BATT = ${battSec} s`,
+        formula: `BATT ${battSec} s → h:mm`,
+        sources: ['power_sources_used.BATT', 'batt_runtime_today'],
         secondary: trackedSec ? `${((battSec / trackedSec) * 100).toFixed(1)}% of tracked time` : null,
+        check: crossCheck(battSec, battReported, 59, (n) => formatDuration(n), 'batt_runtime_today'),
       });
 
   // Fuel volume vs capacity (FR-32)
@@ -83,9 +95,11 @@ export function calculate(clean, labels) {
     : metric('fuel', 'Fuel level', {
         value: (vol.value / cap.value) * 100, unit: '%',
         text: `${((vol.value / cap.value) * 100).toFixed(0)}%`,
-        formula: `${vol.value} L ÷ ${cap.value} L`,
+        formula: `volume ${vol.value} L ÷ capacity ${cap.value} L`,
+        sources: ['fuel_stats.volume', 'fuel_stats.capacity'],
         secondary: `${vol.value} / ${cap.value} L`,
-        status: vol.status === 'ok' && cap.status === 'ok' ? 'ok' : vol.status,
+        status: vol.status !== 'ok' ? vol.status : cap.status,
+        reason: vol.status !== 'ok' ? vol.reason : cap.reason,
       });
 
   // Solar strings communicating vs installed (FR-33)
@@ -97,6 +111,7 @@ export function calculate(clean, labels) {
         value: inst.value > 0 ? (comm.value / inst.value) * 100 : null, unit: '%',
         text: `${comm.value} / ${inst.value}`,
         formula: `${comm.value} communicating ÷ ${inst.value} installed`,
+        sources: ['rectifier_solar_communicating', 'rectifier_solar_installed'],
         secondary: inst.value > 0 ? `${((comm.value / inst.value) * 100).toFixed(0)}% communicating` : null,
         status: comm.value < inst.value ? 'suspicious' : 'ok',
         reason: comm.value < inst.value ? 'Not all installed strings are communicating' : null,
