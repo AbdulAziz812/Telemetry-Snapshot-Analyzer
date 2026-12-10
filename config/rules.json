@@ -1,18 +1,27 @@
 {
-  "_about": "Data-quality rules DQ-01…DQ-15. Limits live here so they change without code edits. Sprint 1 applies DQ-01, DQ-02 and the security strip; the rest are applied in Sprint 2.",
+  "_about": "Data-quality rules DQ-01…DQ-16. Every limit and field list lives here, so rules change without code edits.",
+
+  "statusRank": { "ok": 0, "missing": 1, "unknown_code": 2, "stale": 3, "suspicious": 4, "untrusted": 5, "invalid": 6 },
 
   "missingTokens": ["--", "-", "N/A", "NA", "n/a", "null", "NULL", "", "undefined"],
+
+  "shape": {
+    "_about": "A loaded file must look like telemetry: at least minMatches of these keys.",
+    "expectedKeys": ["site_name", "site_code", "update_time", "comm_status", "power_source", "power_sources_used", "dc_voltage", "fuel_stats", "alarms"],
+    "minMatches": 3
+  },
 
   "limits": {
     "temperatureC": { "min": -20, "max": 80, "rule": "DQ-03" },
     "powerKwMin": { "min": 0, "rule": "DQ-04" },
     "dcVoltageV": { "min": 40, "max": 60, "rule": "DQ-05" },
     "staleBeforeYear": { "year": 2000, "rule": "DQ-06" },
-    "freshnessMinutes": { "max": 30, "rule": "DQ-07" }
+    "freshnessMinutes": { "max": 30, "field": "time_diff", "appliesTo": "update_time", "rule": "DQ-07" }
   },
 
   "fieldGroups": {
     "temperature": ["temperature_rectifier", "temperature_battery", "temperature_ambient", "fuel_temperature", "coolant_temp"],
+    "temperatureZeroSuspicious": ["temperature_rectifier", "temperature_battery"],
     "powerKw": ["kw_tenent_module_dci", "tentnt_kw", "rectifier_solar_power", "rectifier_solar_input_power"],
     "dcVoltage": ["rectifier_voltage", "dc_voltage", "systemVoltage", "battery_bank_voltage", "tbv_rectifier_tenent_dc_voltage"],
     "timestamps": ["update_time", "meter_update_time_formated"]
@@ -29,16 +38,30 @@
   },
 
   "contradictions": {
-    "_rule": "DQ-09…DQ-13, applied in Sprint 2",
-    "batteryCellsZeroWhileDcAboveV": 40,
-    "genRanButFuelZero": true,
-    "currentWithoutPower": true,
-    "mainsZeroButFreqOrPf": true,
-    "rectifierZeroWhileLoad": true
+    "batteryCellsZero": {
+      "rule": "DQ-09", "cells": ["battery_strings_v"], "dcField": "dc_voltage", "dcAboveV": 40
+    },
+    "genRanButFuelZero": {
+      "rule": "DQ-10", "runtimeFields": ["power_sources_used.GEN", "gen_runtime_today_sec"],
+      "fuelFields": ["fuel_consumption_today", "fuel_stats.usage", "fuel_stats.volume"]
+    },
+    "currentWithoutPower": {
+      "rule": "DQ-11", "pairs": [["rectifier_solar_input_current", "rectifier_solar_input_power"]]
+    },
+    "mainsZeroButReadings": {
+      "rule": "DQ-12", "voltageField": "main_voltage_phase", "readingFields": ["cp_frequency_pm", "cp_power_factor"]
+    },
+    "rectifierZeroWhileLoad": {
+      "rule": "DQ-13", "currentField": "rectifier_current", "loadField": "rectifier_load_i",
+      "onlyWhenSourceIn": ["MP", "GEN", "SOLAR GEN", "SOLAR BATT GEN"]
+    },
+    "onlineButDataMissing": {
+      "rule": "DQ-16", "commField": "comm_status", "onlineValues": ["ONLINE_GREEN"], "missField": "data_miss_status"
+    }
   },
 
   "knownCodes": {
-    "_rule": "DQ-14: values outside these sets are 'unknown_code'",
+    "_rule": "DQ-14: values outside these sets are 'unknown_code'.",
     "rectifier_lock_status": [0, 1],
     "rectifier_door_status": [0, 1],
     "door1_status": [0, 1],
@@ -54,6 +77,19 @@
     "data_miss_status": [0, 1],
     "site_outage_status": [0, 1]
   },
+  "legendCheck": { "rule": "DQ-14", "field": "power_sources_used" },
+
+  "sensorAlarmMatch": {
+    "_rule": "DQ-15: a triggered sensor with no alarm mentioning it is flagged.",
+    "e_fence_alarm": ["fence"],
+    "atw_vibration_1": ["vibration"],
+    "atw_vibration_2": ["vibration"],
+    "smoke": ["smoke", "fire"],
+    "water": ["water", "flood"],
+    "door1_status": ["door"],
+    "door_db_status": ["door"],
+    "fuel_enclosure": ["fuel", "enclosure", "door"]
+  },
 
   "security": {
     "_rule": "Never shown or sent: URLs, IP / gateway addresses, lock keys, image links.",
@@ -62,7 +98,7 @@
   },
 
   "hiddenFields": {
-    "_about": "Kept out of the site view (see BRD §12).",
+    "_about": "Kept out of the site view and the data-quality list (see BRD §12).",
     "legendOnly": ["power_sources"],
     "notShown": ["rectifier_state", "panel_port_array"]
   }

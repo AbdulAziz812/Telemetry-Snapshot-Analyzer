@@ -1,8 +1,10 @@
 // Cleaning layer: raw JSON → every value as { value, unit, status, reason, label }.
 // Pure functions, no DOM, so the same code runs in the browser and in tests.
 //
-// Sprint 1 applies: DQ-01 missing tokens, DQ-02 text → number, HTML strip, security strip.
-// Range, stale, node-trust, contradiction and code rules are added in Sprint 2.
+// Here: DQ-01 missing tokens, DQ-02 text → number, HTML strip, security strip.
+// Then rules.js applies DQ-03 … DQ-16 (ranges, stale, node trust, contradictions, codes).
+
+import { applyRules } from './rules.js';
 
 const NUMERIC = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
 
@@ -87,21 +89,19 @@ function cleanNode(raw, path, rules, labels) {
 export function cleanSnapshot(raw, rules, labels) {
   const dropped = [];
   const safe = stripSensitive(raw ?? {}, rules.security, dropped);
-  const legendOnly = new Set(rules.hiddenFields.legendOnly);
+  const hidden = new Set([...rules.hiddenFields.legendOnly, ...rules.hiddenFields.notShown]);
 
   const fields = {};
   for (const [key, v] of Object.entries(safe)) {
-    if (key === 'alarms' || legendOnly.has(key)) continue;
+    if (key === 'alarms' || hidden.has(key)) continue;
     fields[key] = cleanNode(v, key, rules, labels);
   }
 
-  return {
-    fields,
-    legend: safe.power_sources && typeof safe.power_sources === 'object' ? safe.power_sources : {},
-    alarmsRaw: Array.isArray(safe.alarms) ? safe.alarms : [],
-    dropped,
-    issues: collectIssues(fields),
-  };
+  const legend = safe.power_sources && typeof safe.power_sources === 'object' ? safe.power_sources : {};
+  const alarmsRaw = Array.isArray(safe.alarms) ? safe.alarms : [];
+  applyRules(fields, { legend, alarmsRaw }, rules);
+
+  return { fields, legend, alarmsRaw, dropped, issues: collectIssues(fields, rules.statusRank) };
 }
 
 /** Read a cleaned value by path, e.g. "fuel_stats.volume". Missing path → a "missing" value. */
@@ -113,8 +113,8 @@ export function get(fields, path) {
   return node;
 }
 
-/** Every value whose status is not "ok", flattened (feeds the data-quality list). */
-export function collectIssues(fields) {
+/** Every value whose status is not "ok", worst first (feeds the data-quality list). */
+export function collectIssues(fields, rank = {}) {
   const out = [];
   const walk = (n) => {
     if (Array.isArray(n)) return n.forEach(walk);
@@ -125,5 +125,5 @@ export function collectIssues(fields) {
     if (n && typeof n === 'object') Object.values(n).forEach(walk);
   };
   walk(fields);
-  return out;
+  return out.sort((a, b) => (rank[b.status] ?? 0) - (rank[a.status] ?? 0));
 }
