@@ -1,9 +1,10 @@
-// Entry point. One-way flow: load → clean → alarms → calculate → render.
+// Entry point. One-way flow: load → validate → clean (+ rules) → alarms → calculate → render.
 
 import { loadConfig, loadSnapshot } from './data/load.js';
 import { cleanSnapshot } from './data/clean.js';
 import { parseAlarms } from './data/alarms.js';
 import { calculate } from './data/calculate.js';
+import { validateShape, parseJsonText } from './data/validate.js';
 import { el } from './ui/dom.js';
 import { renderSidebar, renderHeader } from './ui/header.js';
 import { renderKpis } from './ui/kpiCards.js';
@@ -12,8 +13,12 @@ import { renderPower } from './ui/power.js';
 import { renderDcSolar } from './ui/dcSolar.js';
 import { renderFuel } from './ui/fuel.js';
 import { renderAlarms } from './ui/alarmsTable.js';
+import { renderAnalytics } from './ui/analytics.js';
+import { renderDataQuality } from './ui/dataQuality.js';
+import { openLoadDialog, toast } from './ui/loadDialog.js';
 
 const root = document.getElementById('app');
+const state = { config: null, model: null };
 
 export function buildModel(raw, config, meta) {
   const clean = cleanSnapshot(raw, config.rules, config.labels);
@@ -22,37 +27,76 @@ export function buildModel(raw, config, meta) {
   return { clean, alarms, calc, labels: config.labels, rules: config.rules, meta };
 }
 
+const actions = {
+  loadNew: () => openLoadDialog({ onSubmit: loadFromText }),
+  reset: () => loadSample({ announce: true }),
+};
+
 function render(model) {
   root.replaceChildren(
     renderSidebar(),
     el('main', { class: 'main' },
-      ...renderHeader(model),
+      ...renderHeader(model, actions),
       renderKpis(model),
       el('div', { class: 'grid-2' }, renderSiteComm(model), renderPower(model)),
       el('div', { class: 'grid-2 even' }, renderDcSolar(model), renderFuel(model)),
       renderAlarms(model),
+      renderAnalytics(model),
+      renderDataQuality(model),
     ),
   );
 }
 
-function renderError(message) {
-  root.replaceChildren(el('main', { class: 'main', style: { gridColumn: '1 / -1' } },
-    el('div', { class: 'card state' },
-      el('h2', {}, 'Could not load telemetry'),
-      el('p', {}, message),
-      el('p', { style: { marginTop: '16px' } }, el('button', { class: 'btn btn-primary', onclick: start }, 'Retry')),
-    )));
+function renderState(title, message, buttons) {
+  root.replaceChildren(
+    renderSidebar(),
+    el('main', { class: 'main' },
+      el('div', { class: 'card state' },
+        el('h2', {}, title),
+        el('p', {}, message),
+        el('p', { class: 'head-actions', style: { justifyContent: 'center', marginTop: '16px' } }, buttons),
+      )));
 }
 
-async function start() {
+/** Validate then render; previous data stays if the new file is rejected. */
+function show(data, meta) {
+  const check = validateShape(data, state.config.rules);
+  if (check.empty) {
+    state.model = null;
+    renderState('No telemetry data received', 'The snapshot is empty. Nothing is shown rather than zeros or old values.', [
+      el('button', { class: 'btn btn-primary', onclick: () => loadSample() }, 'Retry'),
+      el('button', { class: 'btn', onclick: actions.loadNew }, 'Load new JSON'),
+    ]);
+    return { ok: true };
+  }
+  if (!check.ok) return check;
+  state.model = buildModel(data, state.config, meta);
+  render(state.model);
+  return { ok: true };
+}
+
+function loadFromText(text, source) {
+  const parsed = parseJsonText(text);
+  if (!parsed.ok) return parsed;
+  const result = show(parsed.data, { source, loadedAt: new Date() });
+  if (result.ok) toast(`Loaded ${source}`);
+  return result;
+}
+
+async function loadSample({ announce = false } = {}) {
   try {
-    const config = await loadConfig();
+    state.config ??= await loadConfig();
     const snap = await loadSnapshot();
-    render(buildModel(snap.data, config, { source: snap.source, loadedAt: snap.loadedAt }));
+    const result = show(snap.data, { source: snap.source, loadedAt: snap.loadedAt });
+    if (!result.ok) throw new Error(result.message);
+    if (announce) toast('Reset to sample snapshot');
   } catch (err) {
     console.error(err);
-    renderError(err.message);
+    renderState('Could not load telemetry', err.message, [
+      el('button', { class: 'btn btn-primary', onclick: () => loadSample() }, 'Retry'),
+      state.config ? el('button', { class: 'btn', onclick: actions.loadNew }, 'Load new JSON') : null,
+    ]);
   }
 }
 
-start();
+loadSample();

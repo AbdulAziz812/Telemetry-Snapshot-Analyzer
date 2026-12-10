@@ -18,15 +18,15 @@ export function renderSidebar() {
     ),
     el('div', { class: 'nav-label' }, 'Insights'),
     el('nav', { class: 'nav' },
-      link('#analytics', '◔', 'Analytics', 'soon'),
-      link('#quality', '✓', 'Data quality', 'soon'),
+      link('#analytics', '◔', 'Analytics'),
+      link('#quality', '✓', 'Data quality'),
       link('#brief', '✦', 'AI brief', 'soon'),
     ),
     el('div', { class: 'sidebar-foot' }, el('strong', {}, 'Single snapshot'), 'Values reflect one telemetry snapshot. Trends need a history feed.'),
   );
 }
 
-export function renderHeader({ clean, alarms, labels, meta }) {
+export function renderHeader({ clean, alarms, labels, meta }, actions = {}) {
   const f = clean.fields;
   const name = get(f, 'site_name').value ?? 'Unknown site';
   const code = get(f, 'site_code').value;
@@ -55,8 +55,10 @@ export function renderHeader({ clean, alarms, labels, meta }) {
       el('p', {}, [...parts, `Updated ${get(f, 'update_time').value ?? '—'}`].join(' · ')),
     ),
     el('div', { class: 'head-actions' },
-      tonePill(issues ? 'warn' : 'ok', `${issues} data issue${issues === 1 ? '' : 's'}`, issues ? '!' : '✓'),
-      tonePill(alarms.length ? 'bad' : 'ok', `${alarms.length} active alarm${alarms.length === 1 ? '' : 's'}`, alarms.length ? '⚠' : '✓'),
+      el('a', { href: '#quality', class: 'pill-link' }, tonePill(issues ? 'warn' : 'ok', `${issues} flagged value${issues === 1 ? "" : "s"}`, issues ? '!' : '✓')),
+      el('a', { href: '#alarms', class: 'pill-link' }, tonePill(alarms.length ? 'bad' : 'ok', `${alarms.length} active alarm${alarms.length === 1 ? '' : 's'}`, alarms.length ? '⚠' : '✓')),
+      actions.reset ? el('button', { class: 'btn', onclick: actions.reset }, '↺ Reset to sample') : null,
+      actions.loadNew ? el('button', { class: 'btn btn-primary', onclick: actions.loadNew }, '⬆ Load new JSON') : null,
     ),
   );
   return [topbar, head];
