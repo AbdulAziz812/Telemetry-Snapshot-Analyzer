@@ -1,0 +1,50 @@
+// Tests for the AI summary and coverage check (US-8.1, US-8.7). No network.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { cleanSnapshot } from '../src/data/clean.js';
+import { parseAlarms } from '../src/data/alarms.js';
+import { calculate } from '../src/data/calculate.js';
+import { buildSummary } from '../src/ai/buildSummary.js';
+import { checkCoverage } from '../src/ai/coverage.js';
+
+const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
+const rules = read('config/rules.json');
+const labels = read('config/labels.json');
+const model = (raw) => {
+  const clean = cleanSnapshot(raw, rules, labels);
+  return { clean, alarms: parseAlarms(clean.alarmsRaw, labels), calc: calculate(clean, labels), labels, rules };
+};
+const summary = buildSummary(model(read('data/snapshot.json')));
+
+test('summary carries site, source, alarms and untrusted list', () => {
+  assert.equal(summary.site, 'Harbor Ridge — HR-104');
+  assert.equal(summary.power.currentSource.value, 'Solar + battery');
+  assert.deepEqual(summary.alarms.map((a) => a.threshold), ['AC Supply Failure', 'Slave SIM Active']);
+  assert.ok(summary.notTrusted.some((n) => /fuel temperature/i.test(n.field) && n.status === 'invalid'));
+  assert.ok(summary.notTrusted.some((n) => /meter time/i.test(n.field)));
+});
+
+test('summary has no sensitive or legend data', () => {
+  const text = JSON.stringify(summary);
+  assert.ok(!/https?:\/\//.test(text));
+  assert.ok(!text.includes('power_sources"'));
+  assert.ok(!text.includes('panel_port_array'));
+});
+
+test('coverage passes for a brief that mentions what the data requires', () => {
+  const brief = {
+    healthy: ['DC bus is 49.51 V.'],
+    needs_attention: ['AC supply failure alarm (Minor) active for 13h 35m.', 'Slave SIM is active for 14h 20m.', 'Site is running on solar + battery.'],
+    do_not_trust: ['Fuel temperature −33.3 °C is impossible.', 'Tenant power −9807 kW is impossible.'],
+  };
+  assert.equal(checkCoverage(brief, summary).ok, true);
+});
+
+test('coverage fails when an alarm or untrusted values are missing', () => {
+  const brief = { healthy: [], needs_attention: ['Running on solar and battery.'], do_not_trust: ['Fuel temperature.'] };
+  const r = checkCoverage(brief, summary);
+  assert.equal(r.ok, false);
+  assert.equal(r.checks.filter((c) => !c.ok).length, 3);
+});

@@ -101,7 +101,7 @@ export function cleanSnapshot(raw, rules, labels) {
   const alarmsRaw = Array.isArray(safe.alarms) ? safe.alarms : [];
   applyRules(fields, { legend, alarmsRaw }, rules);
 
-  return { fields, legend, alarmsRaw, dropped, issues: collectIssues(fields, rules.statusRank) };
+  return { fields, legend, alarmsRaw, dropped, safe, issues: collectIssues(fields, rules.statusRank) };
 }
 
 /** Read a cleaned value by path, e.g. "fuel_stats.volume". Missing path → a "missing" value. */
