@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype B · Triage first — HR-104</title>
+<link rel="stylesheet" href="../public/styles/tokens.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+  .top { display: flex; align-items: center; gap: 14px; padding: 16px 28px; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+  .top .brand { padding: 0; }
+  .content { padding: 28px; gap: 24px; }
+  .hero-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--gap); }
+  .problem { padding: 26px 28px; position: relative; overflow: hidden; }
+  .problem::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, var(--tone-bad-bg), transparent 70%); }
+  .problem h2 { font-size: 30px; font-weight: 600; color: var(--text-strong); letter-spacing: -.02em; margin: 6px 0 10px; }
+  .steps { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+  .step { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); }
+  .step .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--primary-tint); color: var(--primary-hover); flex: none; }
+  .step.first { border-color: var(--primary-soft); background: var(--primary-tint); }
+  .step.first .n { background: var(--primary-gradient); color: var(--text-on-primary); }
+  .step .btn { margin-left: auto; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 18px; border-top: 1px solid var(--border); padding-top: 16px; }
+  .facts > div + div { border-left: 1px solid var(--border); padding-left: 16px; }
+  .facts .v { font-size: 16px; font-weight: 600; color: var(--text-strong); margin-top: 2px; }
+  .brief .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .brief .counts div { border-radius: 12px; padding: 10px 12px; }
+  .brief .counts b { display: block; font-size: 22px; font-weight: 600; line-height: 1.1; }
+  .brief ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .brief li { display: flex; gap: 10px; font-size: 12.5px; color: var(--text); }
+  .brief li .dot { margin-top: 6px; }
+  .sec-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .sec-h h3 { font-size: 15px; font-weight: 600; color: var(--text-strong); }
+  .issue .num { font-size: 22px; }
+  .issue p { margin-top: 6px; font-size: 12.5px; color: var(--text-muted); min-height: 36px; }
+  .issue .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .healthy { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--gap); }
+  .h-tile { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+  .h-tile .ico { width: 34px; height: 34px; }
+  .h-tile .v { font-size: 16px; font-weight: 600; color: var(--text-strong); }
+  .distrust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .distrust > div { padding: 14px 16px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .distrust > div:nth-child(3n) { border-right: 0; }
+  .distrust > div:nth-last-child(-n+3) { border-bottom: 0; }
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+<div class="frame">
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="ico sq t-pri"><svg class="i"><use href="#i-zap"/></svg></span>Harbor Ridge — HR‑104</div>
+    <span class="muted">DG + Solar · Vertiv · Vision battery</span>
+    <div style="flex:1"></div>
+    <span class="chip"><span class="dot ok"></span>Updated 14:22 <span class="faint">· 13 min ago</span></span>
+    <button class="btn"><svg class="i"><use href="#i-refresh"/></svg>Reset to sample</button>
+    <button class="btn primary"><svg class="i"><use href="#i-upload"/></svg>Load new JSON</button>
+  </header>
+
+  <div class="content">
+    <!-- 1. What is wrong + what to do -->
+    <div class="hero-grid">
+      <section class="card problem">
+        <div class="row"><span class="pill t-bad"><svg class="i"><use href="#i-alert"/></svg>Site needs attention</span><span class="pill t-none"><svg class="i"><use href="#i-clock"/></svg>for 13h 35m</span></div>
+        <h2>Mains failed — site is on solar + battery</h2>
+        <p class="muted" style="font-size:14px;max-width:560px">AC Supply Failure has been active since 00:40. The power meter (PMM) is offline, so phase readings can't confirm it yet.</p>
+
+        <div class="steps">
+          <div class="step first"><span class="n">1</span><div class="col"><span class="strong">Check mains supply at the site</span><span class="muted" style="font-size:12px">Confirm with the utility or a site visit</span></div><button class="btn primary sm">Mark done</button></div>
+          <div class="step"><span class="n">2</span><div class="col"><span class="strong">Bring the power meter (PMM) back online</span><span class="muted" style="font-size:12px">Needed to trust the phase readings</span></div><button class="btn sm">Mark done</button></div>
+          <div class="step"><span class="n">3</span><div class="col"><span class="strong">Check the fuel tank physically</span><span class="muted" style="font-size:12px">Sensor reads 0 L but the generator ran 1h 52m</span></div><button class="btn sm">Mark done</button></div>
+        </div>
+
+        <div class="facts">
+          <div><span class="eyebrow">Battery</span><div class="v">6h 13m <span class="muted" style="font-size:12px;font-weight:400">on battery today</span></div></div>
+          <div><span class="eyebrow">DC bus</span><div class="v">49.51 V <span class="muted" style="font-size:12px;font-weight:400">limit 46 V</span></div></div>
+          <div><span class="eyebrow">Active alarms</span><div class="v">2 <span class="muted" style="font-size:12px;font-weight:400">1 minor · 1 event</span></div></div>
+        </div>
+      </section>
+
+      <section class="card brief">
+        <div class="card-h"><span class="card-t"><span class="ico t-pri" style="width:28px;height:28px"><svg class="i i-sm"><use href="#i-sparkles"/></svg></span>AI operator brief</span><span class="faint" style="font-size:11px">gpt‑4o‑mini · 20:43</span></div>
+        <div class="counts">
+          <div class="t-ok"><b>6</b>healthy</div>
+          <div class="t-warn"><b>6</b>need attention</div>
+          <div class="t-untr"><b>6</b>don't trust</div>
+        </div>
+        <ul>
+          <li><span class="dot warn"></span>Running on solar and battery after a grid failure 13h 35m ago.</li>
+          <li><span class="dot warn"></span>The battery has been discharging for 6h 13m today.</li>
+          <li><span class="dot warn"></span>Fuel level of 0 L is suspicious — the generator ran 1h 52m today.</li>
+          <li><span class="dot warn"></span>E‑fence and Vibration 2 security sensors are raised.</li>
+          <li><span class="dot ok"></span>Solar is producing 1.09 kW; all 3 strings are communicating.</li>
+        </ul>
+        <div class="sep"></div>
+        <a class="card-link" href="#">Read full brief<svg class="i i-sm"><use href="#i-right"/></svg></a>
+      </section>
+    </div>
+
+    <!-- 2. Needs attention -->
+    <section>
+      <div class="sec-h"><h3>Needs attention</h3><span class="pill t-warn">4</span><span class="muted">Sorted by impact</span></div>
+      <div class="grid g4">
+        <div class="card issue attn">
+          <div class="card-h" style="margin-bottom:10px"><span class="row"><span class="ico t-bad"><svg class="i"><use href="#i-plug"/></svg></span><span class="strong">Mains</span></span><span class="pill t-bad">Attention</span></div>
+          <div class="num">Down</div>
+          <p>Failed 13h 35m ago — matches the AC Supply Failure alarm.</p>
+          <div class="foot"><span class="faint" style="font-size:11.5px">Phases unconfirmed</span><a class="card-link" href="#">Details<svg class="i i-sm"><use href="#i-right"/></svg></a></div>
+        </div>
+        <div class="card issue warn">
+          <div class="card-h" style="margin-bottom:10px"><span class="row"><span class="ico t-warn"><svg class="i"><use href="#i-wifi"/></svg></span><span class="strong">Connection</span></span><span class="pill t-warn">Verify</span></div>
+          <div class="num">5 <small>of 7 online</small></div>
+          <p>Power meter (PMM) and battery monitor (BAM) are offline.</p>
+          <div class="foot"><span class="row" style="gap:4px"><span class="dot ok"></span><span class="dot ok"></span><span class="dot bad"></span><span class="dot ok"></span><span class="dot ok"></span><span class="dot bad"></span><span class="dot ok"></span></span><a class="card-link" href="#">Details<svg class="i i-sm"><use href="#i-right"/></svg></a></div>
+        </div>
+        <div class="card issue warn">
+          <div class="card-h" style="margin-bottom:10px"><span class="row"><span class="ico t-warn"><svg class="i"><use href="#i-fuel"/></svg></span><span class="strong">Fuel</span></span><span class="pill t-untr">Don't trust</span></div>
+          <div class="num">0 <small>/ 558 L</small></div>
+          <p>Reading doesn't add up with 1h 52m of generator run today.</p>
+          <div class="foot"><span class="faint" style="font-size:11.5px">Last refill 19 Apr 24</span><a class="card-link" href="#">Details<svg class="i i-sm"><use href="#i-right"/></svg></a></div>
+        </div>
+        <div class="card issue warn">
+          <div class="card-h" style="margin-bottom:10px"><span class="row"><span class="ico t-warn"><svg class="i"><use href="#i-shield"/></svg></span><span class="strong">Security</span></span><span class="pill t-warn">Verify</span></div>
+          <div class="num">2 <small>raised</small></div>
+          <p>E‑fence and Vibration 2. Not in the alarm list.</p>
+          <div class="foot"><span class="faint" style="font-size:11.5px">Meaning undocumented</span><a class="card-link" href="#">Details<svg class="i i-sm"><use href="#i-right"/></svg></a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Working normally -->
+    <section>
+      <div class="sec-h"><h3>Working normally</h3><span class="pill t-ok">5</span></div>
+      <div class="healthy">
+        <div class="card h-tile"><span class="ico t-ok"><svg class="i"><use href="#i-zap"/></svg></span><div class="col" style="gap:0"><span class="muted" style="font-size:12px">Power now</span><span class="v">Solar + battery</span></div></div>
+        <div class="card h-tile"><span class="ico t-ok"><svg class="i"><use href="#i-battery"/></svg></span><div class="col" style="gap:0"><span class="muted" style="font-size:12px">Battery</span><span class="v">−2.1 A</span></div></div>
+        <div class="card h-tile"><span class="ico t-ok"><svg class="i"><use href="#i-sun"/></svg></span><div class="col" style="gap:0"><span class="muted" style="font-size:12px">Solar</span><span class="v">1.09 kW</span></div></div>
+        <div class="card h-tile"><span class="ico t-ok"><svg class="i"><use href="#i-gauge"/></svg></span><div class="col" style="gap:0"><span class="muted" style="font-size:12px">DC bus</span><span class="v">49.51 V</span></div></div>
+        <div class="card h-tile"><span class="ico t-none"><svg class="i"><use href="#i-engine"/></svg></span><div class="col" style="gap:0"><span class="muted" style="font-size:12px">Generator</span><span class="v">Off <span class="muted" style="font-size:12px;font-weight:400">· ran 1h 52m</span></span></div></div>
+      </div>
+    </section>
+
+    <!-- 4. Don't trust -->
+    <section>
+      <div class="sec-h"><h3>Readings not to trust</h3><span class="pill t-untr">6</span><span class="muted">Hidden from the numbers above</span></div>
+      <div class="card" style="padding:0">
+        <div class="distrust">
+          <div><span class="strong">Fuel volume · 0 L</span><p class="muted" style="font-size:12px;margin-top:2px">Generator ran 1h 52m today.</p></div>
+          <div><span class="strong">Battery cells · 0 V (all 16)</span><p class="muted" style="font-size:12px;margin-top:2px">DC bus is 49.51 V.</p></div>
+          <div><span class="strong">Tenant power · −9807 kW</span><p class="muted" style="font-size:12px;margin-top:2px">Negative power isn't possible.</p></div>
+          <div><span class="strong">PMM power meter</span><p class="muted" style="font-size:12px;margin-top:2px">Node offline.</p></div>
+          <div><span class="strong">BAM battery monitor</span><p class="muted" style="font-size:12px;margin-top:2px">Node offline.</p></div>
+          <div><span class="strong">Fuel temperature · −33.3 °C</span><p class="muted" style="font-size:12px;margin-top:2px">Outside −20 to 80 °C.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+<div class="proto-tag">Prototype B · Triage first <a href="index.html">← all prototypes</a></div>
+</body>
+</html>

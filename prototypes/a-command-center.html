@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype A · Command Center — HR-104</title>
+<link rel="stylesheet" href="../public/styles/tokens.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+  .hero { display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 24px; align-items: center; padding: 20px 24px; }
+  .hero .ico { width: 48px; height: 48px; }
+  .hero .ico .i { width: 22px; height: 22px; }
+  .hero h2 { font-size: 20px; font-weight: 600; color: var(--text-strong); letter-spacing: -.01em; }
+  .next { border-left: 1px solid var(--border); padding-left: 24px; }
+  .next p { font-size: 14px; color: var(--text-strong); font-weight: 500; margin-top: 4px; }
+  .kpi .card-h { margin-bottom: 18px; }
+  .kpi .cap { margin-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
+  .donut-wrap { display: grid; grid-template-columns: 150px 1fr; gap: 20px; align-items: center; }
+  .legend { display: flex; flex-direction: column; gap: 12px; }
+  .legend .between span:last-child { font-weight: 600; color: var(--text-strong); }
+  .nodes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .node { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--bg-subtle); font-size: 12.5px; }
+  .node.off { background: var(--tone-bad-bg); color: var(--tone-bad-fg); font-weight: 500; }
+  .node span:last-child { margin-left: auto; font-size: 11px; color: var(--text-muted); }
+  .node.off span:last-child { color: var(--tone-bad-fg); }
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+<div class="frame">
+<div class="app shell">
+
+  <!-- Sidebar -->
+  <aside class="side">
+    <div class="brand"><span class="ico sq t-pri"><svg class="i"><use href="#i-zap"/></svg></span>Site Telemetry</div>
+    <div class="nav-label">Site</div>
+    <a class="nav active" href="#"><span class="ico"><svg class="i"><use href="#i-layout"/></svg></span>Overview</a>
+    <a class="nav" href="#"><span class="ico"><svg class="i"><use href="#i-zap"/></svg></span>Power & runtimes</a>
+    <a class="nav" href="#"><span class="ico"><svg class="i"><use href="#i-sun"/></svg></span>DC bus & solar</a>
+    <a class="nav" href="#"><span class="ico"><svg class="i"><use href="#i-fuel"/></svg></span>Fuel<span class="count" style="color:var(--tone-warn-fg)">!</span></a>
+    <a class="nav" href="#"><span class="ico"><svg class="i"><use href="#i-wifi"/></svg></span>Connectivity<span class="count muted">5/7</span></a>
+    <a class="nav" href="#"><span class="ico"><svg class="i"><use href="#i-bell"/></svg></span>Alarms<span class="count pill t-bad" style="height:18px;padding:0 7px">2</span></a>
+    <div class="nav-label">Insights</div>
+    <a class="nav" href="#"><span class="ico"><svg class="i"><use href="#i-sparkles"/></svg></span>AI operator brief</a>
+    <a class="nav" href="#"><span class="ico"><svg class="i"><use href="#i-database"/></svg></span>Data quality<span class="count muted">10</span></a>
+    <a class="nav" href="#"><span class="ico"><svg class="i"><use href="#i-activity"/></svg></span>Analytics</a>
+    <div style="flex:1"></div>
+    <a class="nav" href="#"><span class="ico"><svg class="i"><use href="#i-code"/></svg></span>Raw JSON</a>
+  </aside>
+
+  <div>
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="search"><svg class="i"><use href="#i-search"/></svg>Search readings, alarms…<kbd>Ctrl K</kbd></div>
+      <div style="flex:1"></div>
+      <span class="chip"><span class="dot ok"></span>Live · updated 14:22 <span class="faint">· 13 min ago</span></span>
+      <button class="iconbtn" title="Alarms"><svg class="i"><use href="#i-bell"/></svg><span class="badge">2</span></button>
+      <span class="chip"><svg class="i i-sm"><use href="#i-pin"/></svg>Harbor Ridge — HR-104<svg class="i i-sm faint"><use href="#i-down"/></svg></span>
+    </div>
+
+    <div class="content">
+      <!-- Page header -->
+      <div class="between">
+        <div class="col">
+          <h1 class="title">Site overview</h1>
+          <p class="subtitle">DG + Solar · Vertiv rectifier · Vision battery · Source: snapshot.json</p>
+        </div>
+        <div class="row">
+          <button class="btn"><svg class="i"><use href="#i-refresh"/></svg>Reset to sample</button>
+          <button class="btn primary"><svg class="i"><use href="#i-upload"/></svg>Load new JSON</button>
+        </div>
+      </div>
+
+      <!-- Hero: main problem + next action -->
+      <section class="card hero attn">
+        <div class="row" style="gap:16px">
+          <span class="ico t-bad"><svg class="i"><use href="#i-alert"/></svg></span>
+          <div class="col">
+            <span class="eyebrow">Main problem</span>
+            <h2>AC Supply Failure</h2>
+            <div class="row" style="gap:6px;margin-top:2px">
+              <span class="pill t-bad"><svg class="i"><use href="#i-clock"/></svg>13h 35m</span>
+              <span class="pill t-none">Running on solar + battery</span>
+              <span class="pill t-none">Generator off</span>
+            </div>
+          </div>
+        </div>
+        <div class="next">
+          <span class="eyebrow">Recommended next action</span>
+          <p>Check mains supply and confirm the power‑meter reading.</p>
+        </div>
+        <button class="btn primary">Start checklist<svg class="i"><use href="#i-right"/></svg></button>
+      </section>
+
+      <!-- KPI row -->
+      <div class="grid g4">
+        <div class="card kpi">
+          <div class="card-h"><span class="muted" style="font-weight:500">Power now</span><span class="ico t-warn"><svg class="i"><use href="#i-zap"/></svg></span></div>
+          <div class="num" style="font-size:24px">Solar + battery</div>
+          <div class="cap"><span class="pill t-bad">Mains down</span>since 00:40</div>
+        </div>
+        <div class="card kpi">
+          <div class="card-h"><span class="muted" style="font-weight:500">Battery</span><span class="ico t-ok"><svg class="i"><use href="#i-battery"/></svg></span></div>
+          <div class="num">−2.1<small>A</small></div>
+          <div class="cap"><span class="pill t-warn">Discharging</span>6h 13m on battery today</div>
+        </div>
+        <div class="card kpi">
+          <div class="card-h"><span class="muted" style="font-weight:500">Solar output</span><span class="ico" style="background:var(--tone-ok-bg);color:var(--src-solar)"><svg class="i"><use href="#i-sun"/></svg></span></div>
+          <div class="num">1.09<small>kW</small></div>
+          <div class="cap"><span class="pill t-ok"><svg class="i"><use href="#i-check"/></svg>3 / 3 strings</span>communicating</div>
+        </div>
+        <div class="card kpi">
+          <div class="card-h"><span class="muted" style="font-weight:500">DC bus</span><span class="ico t-info"><svg class="i"><use href="#i-gauge"/></svg></span></div>
+          <div class="num">49.51<small>V</small></div>
+          <div class="cap"><span class="pill t-ok">+3.5 V</span>above 46 V low limit</div>
+        </div>
+      </div>
+
+      <!-- Middle row -->
+      <div class="grid g3">
+        <!-- Runtime donut -->
+        <div class="card">
+          <div class="card-h"><span class="card-t">Today's runtime by source</span><span class="chip" style="height:26px">Today<svg class="i i-sm"><use href="#i-down"/></svg></span></div>
+          <div class="donut-wrap">
+            <svg viewBox="0 0 120 120" width="150" height="150">
+              <circle cx="60" cy="60" r="48" fill="none" stroke="var(--bg-subtle)" stroke-width="14"/>
+              <circle cx="60" cy="60" r="48" fill="none" stroke="var(--src-solar)" stroke-width="14" pathLength="100" stroke-dasharray="43 57" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="48" fill="none" stroke="var(--src-batt)" stroke-width="14" pathLength="100" stroke-dasharray="42 58" stroke-dashoffset="-44.5" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="48" fill="none" stroke="var(--src-gen)" stroke-width="14" pathLength="100" stroke-dasharray="11 89" stroke-dashoffset="-88" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+              <text x="60" y="58" text-anchor="middle" font-size="17" font-weight="600" fill="var(--text-strong)">14h 22m</text>
+              <text x="60" y="74" text-anchor="middle" font-size="9" fill="var(--text-muted)">so far today</text>
+            </svg>
+            <div class="legend">
+              <div class="between"><span class="row" style="gap:8px"><span class="sw c-solar"></span>Solar <span class="faint">(est.)</span></span><span>6h 17m</span></div>
+              <div class="between"><span class="row" style="gap:8px"><span class="sw c-batt"></span>Battery</span><span>6h 13m</span></div>
+              <div class="between"><span class="row" style="gap:8px"><span class="sw c-gen"></span>Generator</span><span>1h 52m</span></div>
+              <div class="between"><span class="row" style="gap:8px"><span class="sw c-grid"></span>Mains</span><span>0h 00m</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connectivity -->
+        <div class="card">
+          <div class="card-h"><span class="card-t">Site connection</span><span class="pill t-warn"><svg class="i"><use href="#i-alert"/></svg>5 of 7 online</span></div>
+          <div class="nodes">
+            <div class="node off"><span class="dot bad"></span>PMM · meter<span>offline</span></div>
+            <div class="node off"><span class="dot bad"></span>BAM · battery<span>offline</span></div>
+            <div class="node"><span class="dot ok"></span>Gateway<span>online</span></div>
+            <div class="node"><span class="dot ok"></span>ATS<span>online</span></div>
+            <div class="node"><span class="dot ok"></span>FUL · fuel<span>online</span></div>
+            <div class="node"><span class="dot ok"></span>BIM<span>online</span></div>
+            <div class="node"><span class="dot ok"></span>SNMP<span>online</span></div>
+          </div>
+          <div class="sep"></div>
+          <div class="between"><span class="row muted"><svg class="i"><use href="#i-shield"/></svg>Security: E‑fence, Vibration 2 raised</span><a class="card-link" href="#">Details<svg class="i i-sm"><use href="#i-right"/></svg></a></div>
+        </div>
+
+        <!-- Fuel -->
+        <div class="card">
+          <div class="card-h"><span class="card-t">Fuel level</span><span class="pill t-untr"><svg class="i"><use href="#i-eyeoff"/></svg>Don't trust</span></div>
+          <div class="num">0<small>L</small></div>
+          <p class="muted" style="margin:4px 0 12px">of 558 L tank capacity</p>
+          <div class="meter hatch"><span style="width:0"></span></div>
+          <div class="sep"></div>
+          <div class="col" style="gap:8px">
+            <div class="between"><span class="muted">Generator ran today</span><span class="strong">1h 52m</span></div>
+            <div class="between"><span class="muted">Fuel temperature</span><span class="strong" style="color:var(--tone-untrusted-fg)">−33.3 °C</span></div>
+            <div class="between"><span class="muted">Last refill</span><span class="strong">19 Apr 24</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alarms table -->
+      <div class="card">
+        <div class="card-h"><span class="card-t">Active alarms <span class="pill t-bad">2</span></span><a class="card-link" href="#">View all alarms<svg class="i i-sm"><use href="#i-right"/></svg></a></div>
+        <table class="tbl">
+          <thead><tr><th>Severity</th><th>Alarm</th><th>Source</th><th>Started</th><th>Duration</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill t-warn">Minor</span></td><td class="strong">AC Supply Failure</td><td class="muted">RIM</td><td class="muted">09 Dec · 00:40</td><td>13h 35m</td><td><span class="pill t-bad">Needs attention</span></td></tr>
+            <tr><td><span class="pill t-info">Event</span></td><td class="strong">Slave SIM Active</td><td class="muted">RIM</td><td class="muted">09 Dec · 00:00</td><td>14h 20m</td><td><span class="pill t-none">Info</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="proto-tag">Prototype A · Command Center <a href="index.html">← all prototypes</a></div>
+</body>
+</html>

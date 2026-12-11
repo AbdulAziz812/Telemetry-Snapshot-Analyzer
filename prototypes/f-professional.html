@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype F · Professional — HR-104</title>
+<link rel="stylesheet" href="../public/styles/tokens.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+  body { background: var(--bg-page); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 40px 32px 64px; display: flex; flex-direction: column; gap: 24px; }
+
+  /* Header */
+  .head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .site { display: flex; align-items: center; gap: 14px; }
+  .site .logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--primary-gradient); color: var(--text-on-primary); }
+  .site h1 { font-size: 18px; font-weight: 600; color: var(--text-strong); letter-spacing: -.01em; }
+  .site .meta { font-size: 12.5px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+
+  /* Dropdown button */
+  .dd { position: relative; }
+  .dd-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px 0 16px; border-radius: 10px; border: 0; cursor: pointer; font: 500 13px var(--font); background: var(--primary-gradient); color: var(--text-on-primary); box-shadow: var(--shadow-button); }
+  .dd-btn .chev { width: 16px; height: 16px; margin-left: 4px; padding-left: 8px; box-sizing: content-box; border-left: 1px solid var(--primary-soft); transition: transform .15s ease; }
+  .dd-btn[aria-expanded="true"] .chev { transform: rotate(180deg); border-left: 0; border-right: 1px solid var(--primary-soft); padding: 0 8px 0 0; }
+  .menu { position: absolute; right: 0; top: calc(100% + 8px); width: 280px; padding: 6px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border); box-shadow: var(--shadow-pop); z-index: 20; opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .12s ease, transform .12s ease; }
+  .menu.open { opacity: 1; transform: none; pointer-events: auto; }
+  .mi { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; font: inherit; color: var(--text); }
+  .mi:hover, .mi:focus-visible { background: var(--bg-subtle); outline: none; }
+  .mi .ico { width: 32px; height: 32px; border-radius: 9px; }
+  .mi b { display: block; font-weight: 600; color: var(--text-strong); font-size: 13px; }
+  .mi span.d { font-size: 12px; color: var(--text-muted); }
+  .menu hr { border: 0; height: 1px; background: var(--border); margin: 6px 4px; }
+
+  /* Summary */
+  .summary { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; padding: 28px 32px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--tone-bad-fg); text-transform: uppercase; letter-spacing: .06em; }
+  .status .dot { width: 8px; height: 8px; box-shadow: 0 0 0 4px var(--tone-bad-bg); }
+  .summary h2 { font-size: 26px; font-weight: 600; color: var(--text-strong); letter-spacing: -.02em; margin: 10px 0 6px; }
+  .summary p { font-size: 14px; color: var(--text-muted); }
+  .stats { display: flex; }
+  .stat { padding: 0 28px; display: flex; flex-direction: column; gap: 2px; }
+  .stat + .stat { border-left: 1px solid var(--border); }
+  .stat b { font-size: 26px; font-weight: 600; color: var(--text-strong); letter-spacing: -.02em; }
+  .stat span { font-size: 12px; color: var(--text-muted); }
+
+  /* Cards */
+  .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .k { padding: 20px; display: flex; flex-direction: column; gap: 20px; transition: box-shadow .15s ease, transform .15s ease; }
+  .k:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); }
+  .k .top { display: flex; align-items: center; gap: 10px; }
+  .k .top .ico { width: 32px; height: 32px; border-radius: 10px; }
+  .k .top .ico .i { width: 16px; height: 16px; }
+  .k .name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .k .num { font-size: 30px; }
+  .k .bottom { display: flex; align-items: center; justify-content: space-between; }
+
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; padding: 10px 16px; border-radius: 10px; background: var(--text-strong); color: var(--bg-card); font-size: 13px; transition: .2s ease; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+<div class="wrap">
+  <header class="head">
+    <div class="site">
+      <span class="logo"><svg class="i i-lg"><use href="#i-zap"/></svg></span>
+      <div>
+        <h1>Harbor Ridge — HR‑104</h1>
+        <div class="meta"><span class="dot ok"></span>Updated 14:22 · 13 min ago</div>
+      </div>
+    </div>
+
+    <div class="dd">
+      <button class="dd-btn" id="ddBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="ddMenu">
+        <svg class="i"><use href="#i-upload"/></svg>Import
+        <svg class="i chev"><use href="#i-down"/></svg>
+      </button>
+      <div class="menu" id="ddMenu" role="menu" aria-labelledby="ddBtn">
+        <button class="mi" role="menuitem" data-msg="Choose a JSON file to import…">
+          <span class="ico t-warn"><svg class="i"><use href="#i-upload"/></svg></span>
+          <span><b>Import JSON file</b><span class="d">Upload a new telemetry snapshot</span></span>
+        </button>
+        <button class="mi" role="menuitem" data-msg="Sample data loaded">
+          <span class="ico t-info"><svg class="i"><use href="#i-file"/></svg></span>
+          <span><b>Load sample data</b><span class="d">Reset to the built‑in snapshot</span></span>
+        </button>
+        <hr>
+        <button class="mi" role="menuitem" data-msg="Opening raw JSON…">
+          <span class="ico t-none"><svg class="i"><use href="#i-code"/></svg></span>
+          <span><b>View raw JSON</b><span class="d">Sensitive fields removed</span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="card summary">
+    <div>
+      <span class="status"><span class="dot bad"></span>Needs attention</span>
+      <h2>Mains down for 13h 35m</h2>
+      <p>Site is running on solar and battery. Check the mains supply.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>2</b><span>Active alarms</span></div>
+      <div class="stat"><b>10</b><span>To verify</span></div>
+      <div class="stat"><b>5/7</b><span>Nodes online</span></div>
+    </div>
+  </section>
+
+  <div class="cards">
+    <div class="card k">
+      <div class="top"><span class="ico t-bad"><svg class="i"><use href="#i-plug"/></svg></span><span class="name">Mains</span></div>
+      <div class="num" style="color:var(--tone-bad-fg)">Down</div>
+      <div class="bottom"><span class="pill t-bad">Failed</span></div>
+    </div>
+    <div class="card k">
+      <div class="top"><span class="ico t-ok"><svg class="i"><use href="#i-battery"/></svg></span><span class="name">Battery</span></div>
+      <div class="num">−2.1<small>A</small></div>
+      <div class="bottom"><span class="pill t-warn">Discharging</span></div>
+    </div>
+    <div class="card k">
+      <div class="top"><span class="ico t-ok"><svg class="i"><use href="#i-sun"/></svg></span><span class="name">Solar</span></div>
+      <div class="num">1.09<small>kW</small></div>
+      <div class="bottom"><span class="pill t-ok">Producing</span></div>
+    </div>
+    <div class="card k">
+      <div class="top"><span class="ico t-info"><svg class="i"><use href="#i-gauge"/></svg></span><span class="name">DC bus</span></div>
+      <div class="num">49.5<small>V</small></div>
+      <div class="bottom"><span class="pill t-ok">Normal</span></div>
+    </div>
+    <div class="card k">
+      <div class="top"><span class="ico t-untr"><svg class="i"><use href="#i-fuel"/></svg></span><span class="name">Fuel</span></div>
+      <div class="num" style="color:var(--text-faint)">—</div>
+      <div class="bottom"><span class="pill t-untr">Unreliable</span></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="proto-tag">Prototype F · Professional <a href="index.html">← all prototypes</a></div>
+<script>
+  const btn = document.getElementById('ddBtn');
+  const menu = document.getElementById('ddMenu');
+  const items = [...menu.querySelectorAll('.mi')];
+  const toast = document.getElementById('toast');
+  const setOpen = (open, focusFirst) => {
+    btn.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('open', open);
+    if (open && focusFirst) items[0].focus();
+  };
+  btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true', false));
+  btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true, true); } });
+  menu.addEventListener('keydown', (e) => {
+    const i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setOpen(false); btn.focus(); } });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.dd')) setOpen(false); });
+  items.forEach((it) => it.addEventListener('click', () => {
+    setOpen(false);
+    toast.textContent = it.dataset.msg + ' (prototype)';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1800);
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype H · Recommended — HR-104</title>
+<link rel="stylesheet" href="../public/styles/tokens.css">
+<style>
+  /* Flat, explanatory, square-ish. Colours only from tokens.css. */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 400 14px/1.55 var(--font); color: var(--text); background: var(--bg-app); -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1; }
+  h1, h2, h3, p { margin: 0; }
+  .i { width: 18px; height: 18px; flex: none; }
+  .mono { font-family: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+
+  .page { max-width: 1280px; margin: 0 auto; padding: 28px 32px 56px; display: flex; flex-direction: column; gap: 24px; }
+
+  /* Header */
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .head h1 { font-size: 20px; font-weight: 600; color: var(--text-strong); letter-spacing: -.01em; }
+  .head .meta { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .dd { position: relative; }
+  .dd-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px 0 14px; border-radius: 6px; border: 0; cursor: pointer; font: 500 13px var(--font); background: var(--primary); color: var(--text-on-primary); }
+  .dd-btn:hover { background: var(--primary-hover); }
+  .dd-btn .chev { width: 16px; height: 16px; padding-left: 8px; margin-left: 2px; box-sizing: content-box; border-left: 1px solid var(--primary-soft); transition: transform .15s ease; }
+  .dd-btn[aria-expanded="true"] .chev { transform: rotate(180deg); border-left: 0; border-right: 1px solid var(--primary-soft); padding: 0 8px 0 0; }
+  .menu { position: absolute; right: 0; top: calc(100% + 6px); width: 260px; padding: 4px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); z-index: 10; display: none; }
+  .menu.open { display: block; }
+  .mi { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 10px; border: 0; border-radius: 4px; background: none; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+  .mi:hover, .mi:focus-visible { background: var(--bg-subtle); outline: none; }
+  .mi .i { color: var(--text-muted); margin-top: 2px; }
+  .mi b { display: block; font-size: 13px; font-weight: 600; color: var(--text-strong); }
+  .mi span span { font-size: 12px; color: var(--text-muted); }
+  .menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
+
+  /* Panels: flat, 1px border, 6px corners, no shadow */
+  .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; }
+
+  /* Summary */
+  .summary { display: grid; grid-template-columns: 1.5fr 1fr; }
+  .summary .main { padding: 32px 36px; border-right: 1px solid var(--border); }
+  .summary .next { padding: 32px 36px; }
+  .state { display: inline-flex; align-items: center; gap: 8px; }
+  .state .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone-bad-fg); }
+  .state .mono { color: var(--tone-bad-fg); }
+  .summary h2 { font-size: 34px; line-height: 1.15; font-weight: 600; color: var(--text-strong); letter-spacing: -.02em; margin: 14px 0 14px; max-width: 640px; }
+  .summary p { font-size: 15px; color: var(--text); max-width: 620px; }
+  .summary p + p { margin-top: 8px; color: var(--text-muted); }
+  .steps { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; }
+  .steps li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; padding: 14px 0; border-top: 1px solid var(--border); }
+  .steps li:first-child { border-top: 0; padding-top: 4px; }
+  .steps .n { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; color: var(--primary-hover); font-weight: 600; }
+  .steps b { display: block; font-weight: 600; color: var(--text-strong); }
+  .steps span { font-size: 13px; color: var(--text-muted); }
+  .facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); }
+  .facts div { padding: 18px 36px; }
+  .facts div + div { border-left: 1px solid var(--border); }
+  .facts b { display: block; font-size: 22px; font-weight: 600; color: var(--text-strong); letter-spacing: -.01em; margin-top: 2px; }
+
+  /* Cards: 3 + 2 */
+  .cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+  .card { grid-column: span 2; padding: 24px 26px; display: flex; flex-direction: column; }
+  .card.wide { grid-column: span 3; }
+  .card-h { display: flex; align-items: center; gap: 10px; }
+  .card-h .i { color: var(--text-muted); }
+  .tag { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+  .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .ok { color: var(--tone-ok-fg); } .warn { color: var(--tone-warn-fg); } .bad { color: var(--tone-bad-fg); } .untr { color: var(--tone-untrusted-fg); }
+  .big { font-size: 40px; line-height: 1.1; font-weight: 600; color: var(--text-strong); letter-spacing: -.025em; margin: 18px 0 10px; }
+  .big small { font-size: 16px; font-weight: 500; color: var(--text-muted); margin-left: 4px; letter-spacing: 0; }
+  .means { font-size: 14px; color: var(--text); min-height: 44px; }
+  .meter { position: relative; height: 6px; background: var(--bg-subtle); border-radius: 3px; margin: 18px 0 6px; }
+  .meter span { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--tone-ok-fg); }
+  .meter i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--tone-bad-fg); }
+  .scale { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-faint); }
+  .rows { margin-top: 18px; display: flex; flex-direction: column; }
+  .rows div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
+  .rows div span:first-child { color: var(--text-muted); }
+  .rows div span:last-child { color: var(--text-strong); font-weight: 500; text-align: right; }
+  .todo { margin-top: auto; padding-top: 16px; }
+  .todo div { display: flex; gap: 10px; align-items: baseline; padding: 12px 14px; border-radius: 4px; background: var(--primary-tint); font-size: 13.5px; color: var(--text-strong); }
+  .todo .mono { color: var(--primary-hover); flex: none; }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .cards { grid-template-columns: repeat(2, 1fr); }
+    .card, .card.wide { grid-column: span 1; }
+    .card:last-child { grid-column: 1 / -1; }
+    .facts { grid-template-columns: repeat(2, 1fr); }
+    .facts div:nth-child(3) { border-left: 0; }
+    .facts div:nth-child(n+3) { border-top: 1px solid var(--border); }
+  }
+  @media (max-width: 760px) {
+    .page { padding: 20px 16px 40px; gap: 16px; }
+    .summary { grid-template-columns: 1fr; }
+    .summary .main { border-right: 0; border-bottom: 1px solid var(--border); padding: 24px 20px; }
+    .summary .next { padding: 20px; }
+    .summary h2 { font-size: 26px; }
+    .facts div { padding: 14px 20px; }
+    .cards { grid-template-columns: 1fr; }
+    .card { padding: 20px; }
+    .big { font-size: 34px; }
+    .head .meta { display: none; }
+  }
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+<div class="page">
+
+  <header class="head">
+    <div>
+      <h1>Harbor Ridge — HR‑104</h1>
+      <div class="meta">Diesel generator + solar site · Last update 14:22, 13 minutes ago</div>
+    </div>
+    <div class="dd">
+      <button class="dd-btn" id="ddBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="ddMenu">
+        <svg class="i"><use href="#i-upload"/></svg>Import<svg class="i chev"><use href="#i-down"/></svg>
+      </button>
+      <div class="menu" id="ddMenu" role="menu" aria-labelledby="ddBtn">
+        <button class="mi" role="menuitem"><svg class="i"><use href="#i-upload"/></svg><span><b>Import JSON file</b><span>Upload a new telemetry snapshot</span></span></button>
+        <button class="mi" role="menuitem"><svg class="i"><use href="#i-file"/></svg><span><b>Load sample data</b><span>Go back to the built‑in snapshot</span></span></button>
+        <hr>
+        <button class="mi" role="menuitem"><svg class="i"><use href="#i-code"/></svg><span><b>View raw JSON</b><span>Sensitive fields removed</span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Summary -->
+  <section class="panel summary" aria-label="Site summary">
+    <div class="main">
+      <span class="state"><span class="dot"></span><span class="mono">Status · Needs attention</span></span>
+      <h2>Mains power has been down for 13 hours 35 minutes.</h2>
+      <p>The grid failed at 00:40. Solar and the battery are keeping the site running, and the DC supply is still healthy.</p>
+      <p>Two devices are not reporting, so some readings — including fuel — can't be trusted right now.</p>
+    </div>
+    <div class="next">
+      <span class="mono">What to do next</span>
+      <ol class="steps">
+        <li><span class="n">01</span><div><b>Check the mains supply</b><span>Confirm the outage with the utility or on site.</span></div></li>
+        <li><span class="n">02</span><div><b>Bring the power meter back online</b><span>Needed to confirm when mains returns.</span></div></li>
+        <li><span class="n">03</span><div><b>Check the fuel tank by hand</b><span>The fuel sensor reading is not reliable.</span></div></li>
+      </ol>
+    </div>
+    <div class="facts">
+      <div><span class="mono">Active alarms</span><b>2</b></div>
+      <div><span class="mono">Readings to verify</span><b>10</b></div>
+      <div><span class="mono">Devices online</span><b>5 of 7</b></div>
+      <div><span class="mono">Battery time today</span><b>6h 13m</b></div>
+    </div>
+  </section>
+
+  <!-- 5 cards: 3 + 2 -->
+  <div class="cards">
+    <article class="panel card">
+      <div class="card-h"><svg class="i"><use href="#i-plug"/></svg><span class="mono">Power supply</span><span class="tag bad">Mains down</span></div>
+      <div class="big">Solar + battery</div>
+      <p class="means">The grid has been off since 00:40 and the generator is off, so solar and the battery are carrying the site.</p>
+      <div class="rows">
+        <div><span>Mains</span><span class="bad">Down since 00:40</span></div>
+        <div><span>Generator</span><span>Off · ran 1h 52m today</span></div>
+        <div><span>Grid outages today</span><span>14</span></div>
+      </div>
+      <div class="todo"><div><span class="mono">To do</span>Confirm the outage with the utility.</div></div>
+    </article>
+
+    <article class="panel card">
+      <div class="card-h"><svg class="i"><use href="#i-battery"/></svg><span class="mono">Battery</span><span class="tag warn">Discharging</span></div>
+      <div class="big">2.1<small>A out</small></div>
+      <p class="means">The battery is supplying the site because mains is down. This is expected during an outage.</p>
+      <div class="rows">
+        <div><span>On battery today</span><span>6h 13m</span></div>
+        <div><span>Bank voltage</span><span>49.51 V</span></div>
+        <div><span>Cell readings</span><span class="untr">Not available</span></div>
+      </div>
+    </article>
+
+    <article class="panel card">
+      <div class="card-h"><svg class="i"><use href="#i-sun"/></svg><span class="mono">Solar &amp; DC bus</span><span class="tag ok">Healthy</span></div>
+      <div class="big">1.09<small>kW solar</small></div>
+      <p class="means">Solar is producing and the DC bus is 3.5 V above its low limit, so equipment is safely powered.</p>
+      <div class="meter" aria-label="DC bus 49.51 V on a 40 to 58 V scale, low limit 46 V"><span style="width:52.8%"></span><i style="left:33.3%"></i></div>
+      <div class="scale"><span>40 V</span><span class="bad">46 V limit</span><span>49.5 V now</span><span>58 V</span></div>
+      <div class="rows">
+        <div><span>DC bus voltage</span><span>49.51 V</span></div>
+        <div><span>Solar strings</span><span>3 of 3 reporting</span></div>
+      </div>
+    </article>
+
+    <article class="panel card wide">
+      <div class="card-h"><svg class="i"><use href="#i-fuel"/></svg><span class="mono">Fuel</span><span class="tag untr">Unreliable</span></div>
+      <div class="big untr">Unknown<small>no trusted reading</small></div>
+      <p class="means">The sensor says the tank is empty, but the generator ran for 1h 52m today — so this reading can't be right.</p>
+      <div class="rows">
+        <div><span>Reported level</span><span>0 of 558 L</span></div>
+        <div><span>Fuel temperature</span><span class="untr">−33.3 °C · outside possible range</span></div>
+        <div><span>Last refill</span><span>19 Apr 2024</span></div>
+      </div>
+      <div class="todo"><div><span class="mono">To do</span>Check the tank level by hand.</div></div>
+    </article>
+
+    <article class="panel card wide">
+      <div class="card-h"><svg class="i"><use href="#i-wifi"/></svg><span class="mono">Connection &amp; alarms</span><span class="tag warn">2 offline</span></div>
+      <div class="big">5 of 7<small>devices online</small></div>
+      <p class="means">The power meter and battery monitor aren't reporting, so their readings are hidden from this page.</p>
+      <div class="rows">
+        <div><span>Offline</span><span class="bad">Power meter (PMM), Battery monitor (BAM)</span></div>
+        <div><span>Active alarms</span><span>AC Supply Failure · Slave SIM Active</span></div>
+        <div><span>Security sensors</span><span class="warn">E‑fence and Vibration 2 raised</span></div>
+      </div>
+      <div class="todo"><div><span class="mono">To do</span>Restore the power meter connection.</div></div>
+    </article>
+  </div>
+</div>
+<script>
+  const btn = document.getElementById('ddBtn'), menu = document.getElementById('ddMenu');
+  const items = [...menu.querySelectorAll('.mi')];
+  const setOpen = (o, f) => { btn.setAttribute('aria-expanded', String(o)); menu.classList.toggle('open', o); if (o && f) items[0].focus(); };
+  btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true, true); } });
+  menu.addEventListener('keydown', (e) => {
+    const i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setOpen(false); btn.focus(); } });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.dd')) setOpen(false); });
+  items.forEach((it) => it.addEventListener('click', () => setOpen(false)));
+  if (location.hash === '#menu') setOpen(true);
+</script>
+</body>
+</html>

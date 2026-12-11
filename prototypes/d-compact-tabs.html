@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype D · Compact tabs — HR-104</title>
+<link rel="stylesheet" href="../public/styles/tokens.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+  .top { padding: 20px 28px 0; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+  .top .row1 { display: flex; align-items: center; gap: 14px; }
+  .top .row2 { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+  .content { padding: 24px 28px; }
+  .layout { display: grid; grid-template-columns: 1fr 360px; gap: var(--gap); align-items: start; }
+  .sys td:first-child { width: 44px; padding-right: 0; }
+  .sys .ico { width: 32px; height: 32px; }
+  .sys .ico .i { width: 16px; height: 16px; }
+  .sys tr { cursor: pointer; }
+  .sys tbody tr:hover td { background: var(--bg-subtle); }
+  .sys td.v { font-weight: 600; color: var(--text-strong); font-size: 14px; white-space: nowrap; }
+  .sys td.note { color: var(--text-muted); font-size: 12.5px; }
+  .sys td.chev { width: 24px; color: var(--text-faint); }
+  .status-card { padding: 20px; }
+  .status-card h2 { font-size: 18px; font-weight: 600; color: var(--text-strong); margin: 8px 0 4px; }
+  .mini-al { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+  .mini-al:last-child { border-bottom: 0; padding-bottom: 0; }
+  .dq { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dq div { padding: 12px; border-radius: 12px; background: var(--bg-subtle); }
+  .dq b { display: block; font-size: 22px; font-weight: 600; color: var(--text-strong); }
+  .panel[hidden] { display: none; }
+  .placeholder { padding: 60px; text-align: center; color: var(--text-muted); }
+  .placeholder .ico { margin: 0 auto 12px; width: 48px; height: 48px; }
+  .filters { display: flex; gap: 6px; }
+  .filters .chip.on { background: var(--text-strong); color: var(--bg-card); border-color: var(--text-strong); }
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+<div class="frame">
+<div class="app">
+  <header class="top">
+    <div class="row1">
+      <div class="brand" style="padding:0"><span class="ico sq t-pri"><svg class="i"><use href="#i-zap"/></svg></span></div>
+      <div class="col" style="gap:0">
+        <div class="row" style="gap:8px"><h1 class="title" style="font-size:20px">Harbor Ridge — HR‑104</h1><span class="pill t-bad"><svg class="i"><use href="#i-alert"/></svg>Mains down · 13h 35m</span></div>
+        <span class="subtitle">DG + Solar · Vertiv rectifier · Vision battery · updated 14:22 (13 min ago)</span>
+      </div>
+      <div style="flex:1"></div>
+      <button class="btn ghost"><svg class="i"><use href="#i-refresh"/></svg>Reset</button>
+      <button class="btn primary"><svg class="i"><use href="#i-upload"/></svg>Load new JSON</button>
+    </div>
+    <div class="row2">
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-p="overview"><svg class="i i-sm"><use href="#i-layout"/></svg>Overview</button>
+        <button class="tab" data-p="power"><svg class="i i-sm"><use href="#i-zap"/></svg>Power</button>
+        <button class="tab" data-p="dc"><svg class="i i-sm"><use href="#i-sun"/></svg>DC & solar</button>
+        <button class="tab" data-p="fuel"><svg class="i i-sm"><use href="#i-fuel"/></svg>Fuel</button>
+        <button class="tab" data-p="alarms"><svg class="i i-sm"><use href="#i-bell"/></svg>Alarms <span class="n t-bad">2</span></button>
+        <button class="tab" data-p="dq"><svg class="i i-sm"><use href="#i-database"/></svg>Data quality <span class="n t-warn">10</span></button>
+        <button class="tab" data-p="ai"><svg class="i i-sm"><use href="#i-sparkles"/></svg>AI brief</button>
+      </nav>
+      <button class="btn sm ghost"><svg class="i i-sm"><use href="#i-code"/></svg>Raw JSON</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <section class="panel" id="p-overview">
+      <div class="layout">
+        <!-- System health table -->
+        <div class="card" style="padding:16px 8px 8px">
+          <div class="between" style="padding:0 12px 12px">
+            <span class="card-t">System health <span class="muted" style="font-weight:400">· 9 systems</span></span>
+            <div class="filters"><span class="chip on">All</span><span class="chip"><span class="dot bad"></span>Attention 4</span><span class="chip"><span class="dot ok"></span>OK 5</span></div>
+          </div>
+          <table class="tbl sys">
+            <thead><tr><th></th><th>System</th><th>Reading</th><th>Status</th><th>Note</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><span class="ico t-bad"><svg class="i"><use href="#i-plug"/></svg></span></td><td class="strong">Mains</td><td class="v" style="color:var(--tone-bad-fg)">Down</td><td><span class="pill t-bad">Attention</span></td><td class="note">Failed 13h 35m ago · phases unconfirmed (PMM offline)</td><td class="chev"><svg class="i"><use href="#i-right"/></svg></td></tr>
+              <tr><td><span class="ico t-warn"><svg class="i"><use href="#i-wifi"/></svg></span></td><td class="strong">Site connection</td><td class="v">5 / 7</td><td><span class="pill t-warn">Verify</span></td><td class="note">PMM and BAM offline</td><td class="chev"><svg class="i"><use href="#i-right"/></svg></td></tr>
+              <tr><td><span class="ico t-untr"><svg class="i"><use href="#i-fuel"/></svg></span></td><td class="strong">Fuel</td><td class="v">0 / 558 L</td><td><span class="pill t-untr">Don't trust</span></td><td class="note">Generator ran 1h 52m today</td><td class="chev"><svg class="i"><use href="#i-right"/></svg></td></tr>
+              <tr><td><span class="ico t-warn"><svg class="i"><use href="#i-shield"/></svg></span></td><td class="strong">Security sensors</td><td class="v">2 raised</td><td><span class="pill t-warn">Verify</span></td><td class="note">E‑fence, Vibration 2 · not in alarm list</td><td class="chev"><svg class="i"><use href="#i-right"/></svg></td></tr>
+              <tr><td><span class="ico t-ok"><svg class="i"><use href="#i-zap"/></svg></span></td><td class="strong">Power source</td><td class="v">Solar + battery</td><td><span class="pill t-ok"><svg class="i"><use href="#i-check"/></svg>OK</span></td><td class="note">Mains down, generator off</td><td class="chev"><svg class="i"><use href="#i-right"/></svg></td></tr>
+              <tr><td><span class="ico t-ok"><svg class="i"><use href="#i-battery"/></svg></span></td><td class="strong">Battery</td><td class="v">−2.1 A</td><td><span class="pill t-ok"><svg class="i"><use href="#i-check"/></svg>OK</span></td><td class="note">Discharging · 6h 13m on battery today</td><td class="chev"><svg class="i"><use href="#i-right"/></svg></td></tr>
+              <tr><td><span class="ico t-ok"><svg class="i"><use href="#i-sun"/></svg></span></td><td class="strong">Solar</td><td class="v">1.09 kW</td><td><span class="pill t-ok"><svg class="i"><use href="#i-check"/></svg>OK</span></td><td class="note">3 of 3 strings communicating</td><td class="chev"><svg class="i"><use href="#i-right"/></svg></td></tr>
+              <tr><td><span class="ico t-ok"><svg class="i"><use href="#i-gauge"/></svg></span></td><td class="strong">DC bus</td><td class="v">49.51 V</td><td><span class="pill t-ok"><svg class="i"><use href="#i-check"/></svg>OK</span></td><td class="note">3.5 V above the 46 V low limit</td><td class="chev"><svg class="i"><use href="#i-right"/></svg></td></tr>
+              <tr><td><span class="ico t-none"><svg class="i"><use href="#i-engine"/></svg></span></td><td class="strong">Generator</td><td class="v">Off</td><td><span class="pill t-ok"><svg class="i"><use href="#i-check"/></svg>OK</span></td><td class="note">Ran 1h 52m today · engine readings 0 while off</td><td class="chev"><svg class="i"><use href="#i-right"/></svg></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Right rail -->
+        <div class="col" style="gap:var(--gap)">
+          <div class="card status-card attn">
+            <span class="eyebrow">Next action</span>
+            <h2>Check the mains supply</h2>
+            <p class="muted">Then confirm the power‑meter reading once PMM is back online.</p>
+            <div class="row" style="margin-top:14px"><button class="btn primary sm">Mark done</button><button class="btn sm">Assign</button></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span class="card-t">Active alarms</span><a class="card-link" href="#">All<svg class="i i-sm"><use href="#i-right"/></svg></a></div>
+            <div class="mini-al"><span class="pill t-warn">Minor</span><span class="strong">AC Supply Failure</span><span style="flex:1"></span><span class="muted">13h 35m</span></div>
+            <div class="mini-al"><span class="pill t-info">Event</span><span class="strong">Slave SIM Active</span><span style="flex:1"></span><span class="muted">14h 20m</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span class="card-t">Data quality</span><a class="card-link" href="#">Review<svg class="i i-sm"><use href="#i-right"/></svg></a></div>
+            <div class="dq">
+              <div><b>10</b><span class="muted" style="font-size:12px">issues to verify</span></div>
+              <div><b>49</b><span class="muted" style="font-size:12px">flagged values</span></div>
+            </div>
+            <div class="stack" style="margin-top:12px"><span style="width:12%;background:var(--tone-ok-fg)"></span><span style="width:12%;background:var(--tone-warn-fg)"></span><span style="width:12%;background:var(--tone-untrusted-fg)"></span><span style="flex:1;background:var(--bg-subtle)"></span></div>
+            <div class="row muted" style="gap:14px;font-size:11.5px;margin-top:8px"><span class="row" style="gap:5px"><span class="dot ok"></span>6 healthy</span><span class="row" style="gap:5px"><span class="dot warn"></span>6 attention</span><span class="row" style="gap:5px"><span class="dot" style="background:var(--tone-untrusted-fg)"></span>6 don't trust</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel card placeholder" id="p-other" hidden>
+      <div class="ico t-pri"><svg class="i"><use href="#i-layout"/></svg></div>
+      <div class="strong" id="ph-title">Tab</div>
+      <p style="margin-top:4px">In the full build this tab holds the detail for that system. The prototype only designs the Overview tab.</p>
+    </section>
+  </div>
+</div>
+</div>
+<div class="proto-tag">Prototype D · Compact tabs <a href="index.html">← all prototypes</a></div>
+<script>
+  document.getElementById('tabs').addEventListener('click', (e) => {
+    const t = e.target.closest('.tab'); if (!t) return;
+    document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === t));
+    const ov = t.dataset.p === 'overview';
+    document.getElementById('p-overview').hidden = !ov;
+    document.getElementById('p-other').hidden = ov;
+    document.getElementById('ph-title').textContent = t.textContent.trim();
+  });
+</script>
+</body>
+</html>

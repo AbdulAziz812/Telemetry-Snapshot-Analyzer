@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readBrief } from '../src/ai/readBrief.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PORT = Number(process.env.PORT) || 5173;
@@ -80,8 +81,10 @@ async function handleBrief(req, res) {
       signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     });
     const data = await upstream.json().catch(() => ({}));
-    if (!upstream.ok || !data.brief) return json(res, 502, { error: data.error ?? `AI service returned HTTP ${upstream.status}` });
-    return json(res, 200, { brief: data.brief, generatedAt: data.generatedAt ?? new Date().toISOString() });
+    const got = upstream.ok ? readBrief(data) : null;
+    console.log(`[ai] n8n workflow answered HTTP ${upstream.status}${got ? ' with a brief' : ' without a usable brief'}`);
+    if (!got) return json(res, 502, { error: data?.error ?? (upstream.ok ? 'AI reply is not in the expected format' : `AI service returned HTTP ${upstream.status}`) });
+    return json(res, 200, { brief: got.brief, generatedAt: got.generatedAt ?? new Date().toISOString() });
   } catch (err) {
     return json(res, 504, { error: err.name === 'TimeoutError' ? 'AI service timed out' : 'AI service unreachable' });
   }

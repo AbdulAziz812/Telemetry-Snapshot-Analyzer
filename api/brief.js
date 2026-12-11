@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { readBrief } from '../src/ai/readBrief.js';
 
 const MAX_BODY = 200 * 1024;
 const AI_TIMEOUT_MS = 30000;
@@ -53,10 +54,11 @@ export default async function handler(req, res) {
       signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     });
     const data = await upstream.json().catch(() => ({}));
-    if (!upstream.ok || !data.brief) {
-      return reply(res, 502, { error: data.error || `AI service returned HTTP ${upstream.status}` });
+    const got = upstream.ok ? readBrief(data) : null;
+    if (!got) {
+      return reply(res, 502, { error: data?.error || (upstream.ok ? 'AI reply is not in the expected format' : `AI service returned HTTP ${upstream.status}`) });
     }
-    return reply(res, 200, { brief: data.brief, generatedAt: data.generatedAt || new Date().toISOString() });
+    return reply(res, 200, { brief: got.brief, generatedAt: got.generatedAt || new Date().toISOString() });
   } catch (error) {
     return reply(res, 504, { error: error.name === 'TimeoutError' ? 'AI service timed out' : 'AI service unreachable' });
   }

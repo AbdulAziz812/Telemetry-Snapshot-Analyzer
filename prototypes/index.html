@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard redesign — prototypes</title>
+<link rel="stylesheet" href="../public/styles/tokens.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 40px 28px 60px; }
+  header { margin-bottom: 28px; }
+  header p { max-width: 720px; margin-top: 6px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .proto { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .thumb { position: relative; height: 330px; overflow: hidden; background: var(--bg-page); border-bottom: 1px solid var(--border); }
+  .thumb iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 1100px; border: 0; transform: scale(.42); transform-origin: 0 0; pointer-events: none; }
+  .thumb a { position: absolute; inset: 0; }
+  .body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .body h2 { font-size: 17px; font-weight: 600; color: var(--text-strong); }
+  .body ul { margin: 0; padding-left: 18px; color: var(--text); display: flex; flex-direction: column; gap: 4px; }
+  .label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-top: 4px; }
+  .body .btn { align-self: flex-start; margin-top: auto; }
+  .rec { margin-top: 28px; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  .rec .ico { width: 44px; height: 44px; }
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+<div class="wrap">
+  <header>
+    <span class="pill t-warn">Prototypes · not the live dashboard</span>
+    <h1 class="title" style="font-size:28px;margin-top:10px">Harbor Ridge dashboard — 4 redesign directions</h1>
+    <p class="muted">Same HR‑104 snapshot data, same colour tokens from <code>public/styles/tokens.css</code>. Each direction fixes the review points (no coloured stripes, real hierarchy, icons, consistent grid) in a different way. Click a preview to open it full size.</p>
+  </header>
+
+  <div class="gallery">
+    <article class="card proto" style="grid-column:span 2">
+      <div class="thumb"><iframe src="g-full-page.html" title="Prototype G" loading="lazy" tabindex="-1"></iframe><a href="g-full-page.html" aria-label="Open prototype G"></a></div>
+      <div class="body">
+        <div class="between"><h2>G · Full page</h2><span class="pill t-ok">Newest</span></div>
+        <p class="muted">F's clean style with every section: summary, 5 cards, runtime, connection, generator &amp; security, alarms, AI brief and data quality.</p>
+        <a class="btn sm" href="g-full-page.html">Open prototype<svg class="i i-sm"><use href="#i-right"/></svg></a>
+      </div>
+    </article>
+    <article class="card proto" style="grid-column:span 2">
+      <div class="thumb"><iframe src="f-professional.html" title="Prototype F" loading="lazy" tabindex="-1"></iframe><a href="f-professional.html" aria-label="Open prototype F"></a></div>
+      <div class="body">
+        <h2>F · Professional</h2>
+        <p class="muted">Summary with 3 key stats + 5 cards. Import button opens a menu: Import JSON, Load sample, View raw JSON.</p>
+        <a class="btn sm" href="f-professional.html">Open prototype<svg class="i i-sm"><use href="#i-right"/></svg></a>
+      </div>
+    </article>
+    <article class="card proto" style="grid-column:span 2">
+      <div class="thumb"><iframe src="e-minimal.html" title="Prototype E" loading="lazy" tabindex="-1"></iframe><a href="e-minimal.html" aria-label="Open prototype E"></a></div>
+      <div class="body">
+        <h2>E · Minimal</h2>
+        <p class="muted">One summary + 5 cards. Nothing else.</p>
+        <a class="btn sm" href="e-minimal.html">Open prototype<svg class="i i-sm"><use href="#i-right"/></svg></a>
+      </div>
+    </article>
+    <article class="card proto">
+      <div class="thumb"><iframe src="a-command-center.html" title="Prototype A" loading="lazy" tabindex="-1"></iframe><a href="a-command-center.html" aria-label="Open prototype A"></a></div>
+      <div class="body">
+        <div class="between"><h2>A · Command Center</h2><span class="pill t-ok"><svg class="i"><use href="#i-check"/></svg>Recommended base</span></div>
+        <p class="muted">Sidebar + top bar app frame, problem hero, reference‑style KPI cards with round icons, runtime donut, connection grid, fuel card, alarm table.</p>
+        <span class="label">Best for</span>
+        <ul><li>Closest match to the reference design</li><li>Scales to more sites / pages via the sidebar</li></ul>
+        <span class="label">Trade‑off</span>
+        <ul><li>Sidebar costs ~230px of width</li></ul>
+        <a class="btn sm" href="a-command-center.html">Open prototype<svg class="i i-sm"><use href="#i-right"/></svg></a>
+      </div>
+    </article>
+
+    <article class="card proto">
+      <div class="thumb"><iframe src="b-triage.html" title="Prototype B" loading="lazy" tabindex="-1"></iframe><a href="b-triage.html" aria-label="Open prototype B"></a></div>
+      <div class="body">
+        <h2>B · Triage first</h2>
+        <p class="muted">Groups by status instead of by system: big "what's wrong" hero with a step checklist and the AI brief beside it, then Needs attention → Working normally → Readings not to trust.</p>
+        <span class="label">Best for</span>
+        <ul><li>Operators who must act fast — answers "what do I do?" in 3 seconds</li><li>Puts the AI brief where it's useful</li></ul>
+        <span class="label">Trade‑off</span>
+        <ul><li>Cards move between sections as status changes</li></ul>
+        <a class="btn sm" href="b-triage.html">Open prototype<svg class="i i-sm"><use href="#i-right"/></svg></a>
+      </div>
+    </article>
+
+    <article class="card proto">
+      <div class="thumb"><iframe src="c-visual-ops.html" title="Prototype C" loading="lazy" tabindex="-1"></iframe><a href="c-visual-ops.html" aria-label="Open prototype C"></a></div>
+      <div class="body">
+        <h2>C · Visual operations</h2>
+        <p class="muted">Chart‑led: live power‑flow diagram (sources → DC bus → load/battery), DC bus gauge with the 46 V limit, runtime bar, battery‑cell grid and fuel tank showing untrusted data.</p>
+        <span class="label">Best for</span>
+        <ul><li>Wall screens / NOC and demos</li><li>Understanding the site at a glance</li></ul>
+        <span class="label">Trade‑off</span>
+        <ul><li>Most build effort; charts need care when data is missing</li></ul>
+        <a class="btn sm" href="c-visual-ops.html">Open prototype<svg class="i i-sm"><use href="#i-right"/></svg></a>
+      </div>
+    </article>
+
+    <article class="card proto">
+      <div class="thumb"><iframe src="d-compact-tabs.html" title="Prototype D" loading="lazy" tabindex="-1"></iframe><a href="d-compact-tabs.html" aria-label="Open prototype D"></a></div>
+      <div class="body">
+        <h2>D · Compact tabs</h2>
+        <p class="muted">Everything on one screen: a single system‑health table with filters, plus a right rail for next action, alarms and data quality. Detail lives in tabs (tabs are clickable).</p>
+        <span class="label">Best for</span>
+        <ul><li>No scrolling; dense and scannable</li><li>Cheapest to build from today's code</li></ul>
+        <span class="label">Trade‑off</span>
+        <ul><li>Less visual; feels more like an admin tool</li></ul>
+        <a class="btn sm" href="d-compact-tabs.html">Open prototype<svg class="i i-sm"><use href="#i-right"/></svg></a>
+      </div>
+    </article>
+  </div>
+
+  <section class="card rec">
+    <span class="ico t-pri"><svg class="i"><use href="#i-sparkles"/></svg></span>
+    <div class="col" style="gap:6px">
+      <h2 class="strong" style="font-size:16px">My recommendation: A as the frame, with B's hero and C's charts</h2>
+      <p class="muted">Use A's sidebar + KPI cards as the structure. Replace its hero with B's problem card + checklist + AI brief, and bring C's power‑flow diagram and DC gauge into the "Power" and "DC bus & solar" pages. D's health table works well as a dense "All systems" view.</p>
+    </div>
+  </section>
+</div>
+</body>
+</html>

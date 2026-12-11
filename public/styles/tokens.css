@@ -23,6 +23,11 @@
   --primary-gradient: linear-gradient(135deg, #FF9A5C 0%, #F26B2E 100%);
   --primary-soft: #FCE4D6;
   --primary-tint: #FFF3EC;
+  /* Secondary: dark ink used with --primary as the overview's only two colours */
+  --secondary: #27272A;
+  --secondary-soft: #E4E4E7;
+  --backdrop: rgba(24, 24, 27, .35);
+  --scrim: rgba(24, 24, 27, .12);
   --pink: #F0567F;
   --magenta: #D94FE6;
   --purple: #8B7CF6;
@@ -78,4 +83,28 @@
   --fs-small: 12px;
   --fw-semibold: 600;
   --fw-title: 500;
+}
+
+/* Dark theme: black surfaces + the same orange. --secondary flips to light grey so
+   "normal" bars stay visible on black. Set by data-theme on <html> (src/ui/themeInit.js). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #0A0A0B;
+  --bg-app: #1A1A1D;
+  --bg-card: #131315;
+  --bg-subtle: #222226;
+  --border: #26262A;
+  --grid-line: #222226;
+  --text-strong: #FAFAFA;
+  --text: #E4E4E7;
+  --text-muted: #A1A1AA;
+  --text-faint: #71717A;
+  --primary-hover: #FF8A4C;
+  --primary-soft: #6B3418;
+  --primary-tint: #2A170D;
+  --secondary: #E4E4E7;
+  --secondary-soft: #3F3F46;
+  --backdrop: rgba(0, 0, 0, .6);
+  --scrim: rgba(0, 0, 0, .3);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, .5);
 }

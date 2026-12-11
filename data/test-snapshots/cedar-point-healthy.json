@@ -1,0 +1,198 @@
+{
+  "site_name": "Cedar Point",
+  "site_code": "CP-310",
+  "site_classification": "Grid+Solar",
+  "site_rectifier_brand": "Vertiv",
+  "site_battery_brand": "Vision",
+  "rectifier_vendor": "VERTIV",
+  "update_time": "11 December 2026 | 09:40 AM",
+  "time_diff": 2,
+  "comm_status": "ONLINE_GREEN",
+  "data_miss_status": 0,
+  "site_outage_status": 0,
+  "power_source": "MP",
+  "power_sources": {
+    "MP": 1,
+    "GEN": 3,
+    "BATT": 2,
+    "LOWBATT": 4,
+    "CPO": 0,
+    "SOLAR": 7,
+    "SOLAR BATTERY": 8,
+    "SOLAR GEN": 9,
+    "SOLAR BATT GEN": 10,
+    "SITEDOWN": 15
+  },
+  "power_sources_used": {
+    "MP": "33600",
+    "BATT": "1200",
+    "LOWBATT": 0,
+    "GEN": 0,
+    "IMPGEN": 0,
+    "CPO": 0,
+    "OFFLINE": 0
+  },
+  "power_availability": "9:20",
+  "power_unavailability": "0:20",
+  "no_outages": "1",
+  "mp_runtime_today": "9:20",
+  "gen_runtime_today": "0:00",
+  "gen_runtime_today_per": 0,
+  "gen_runtime_today_sec": 0,
+  "batt_runtime_today": "0:20",
+  "cpo_runtime_today": "0:00",
+  "node_gtw_status": 1,
+  "node_ats_status": 1,
+  "node_pmm_status": 1,
+  "node_ful_status": 1,
+  "node_bim_status": 1,
+  "node_bam_status": 1,
+  "snmp_status": 1,
+  "rectifier_state": 53.6,
+  "rectifier_voltage": 53.6,
+  "rectifier_current": 31.4,
+  "systemVoltage": 53.62,
+  "dc_voltage": 53.6,
+  "tbv_rectifier_tenent_dc_voltage": 53.4,
+  "battery_bank_voltage": 53.6,
+  "rectifier_load_i": 27.9,
+  "rectifier_battery_i": 3.5,
+  "bb_threshold": 46,
+  "temperature_rectifier": 31.5,
+  "temperature_battery": 26.2,
+  "temperature_ambient": 28.4,
+  "du1_total_current": 18.2,
+  "du2_total_current": 6.1,
+  "du3_total_current": 3.6,
+  "tenent_module_dci": [
+    6.2,
+    5.9,
+    0,
+    0,
+    15.8,
+    0
+  ],
+  "kw_tenent_module_dci": [
+    0.33,
+    0.32,
+    0,
+    0,
+    0.85,
+    0
+  ],
+  "tentnt_kw": [
+    0.33,
+    0.32,
+    0,
+    0,
+    0.85,
+    0
+  ],
+  "rectifier_solar_installed": "3",
+  "rectifier_solar_communicating": "3",
+  "rectifier_solar_used_capacity": 9.8,
+  "rectifier_solar_current": 11.2,
+  "rectifier_solar_power": 0.6,
+  "rectifier_solar_input_current": 5.9,
+  "rectifier_solar_input_power": 0.64,
+  "rectifier_solar_mode": "1",
+  "dc_kwh": 18.7,
+  "genset_state": 0,
+  "gen_status_1": 0,
+  "gen_status_2": 0,
+  "gen_voltage_phase": [
+    0,
+    0,
+    0
+  ],
+  "coolant_temp": 0,
+  "oil_pressure": 0,
+  "gen_batt_voltage": 12.7,
+  "main_voltage_phase": [
+    229.4,
+    231.2,
+    230.1
+  ],
+  "main_current_phase": [
+    4.1,
+    3.9,
+    4.3
+  ],
+  "cp_power_factor": [
+    0.96,
+    0.95,
+    0.97
+  ],
+  "cp_kwh": 3265,
+  "cp_kvarh_pm": 457.8,
+  "cp_frequency_pm": 50,
+  "ats_kwh": 0,
+  "meter_update_time_formated": "11 December 2026 | 09:39 AM",
+  "fuel_stats": {
+    "raw": 30,
+    "volume": 412,
+    "capacity": 558,
+    "volume_start": 412,
+    "usage": 0
+  },
+  "fuel_temperature": 27.5,
+  "fuel_consumption_today": 0,
+  "fuel_consumption_month": 18.4,
+  "last_refill_time": "02 DEC 26",
+  "last_refill_amount": "180.5",
+  "last_refill_percentage": 32,
+  "last_theft_time": "--",
+  "last_theft_amount": 0,
+  "total_theft": 0,
+  "door1_status": "0",
+  "door_db_status": "0",
+  "e_fence_alarm": 0,
+  "fuel_enclosure": "0",
+  "smoke": 0,
+  "water": 0,
+  "atw_vibration_1": "0",
+  "atw_vibration_2": "0",
+  "rectifier_lock_status": 200,
+  "rectifier_door_status": 100,
+  "battery_strings_v": {
+    "string1": [
+      13.4,
+      13.4,
+      13.3,
+      13.4
+    ],
+    "string2": [
+      13.4,
+      13.3,
+      13.4,
+      13.4
+    ],
+    "string3": [
+      13.3,
+      13.4,
+      13.4,
+      13.4
+    ],
+    "string4": [
+      13.4,
+      13.4,
+      13.4,
+      13.3
+    ]
+  },
+  "bam2_string4": [
+    13.4,
+    13.4,
+    13.3,
+    13.4
+  ],
+  "bam2_tbv": 53.5,
+  "panel_port_array": {
+    "1": {
+      "PT": "ATS2.0",
+      "PORT": "P1",
+      "TS": 1796808067
+    }
+  },
+  "alarms": []
+}

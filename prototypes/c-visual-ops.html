@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype C · Visual operations — HR-104</title>
+<link rel="stylesheet" href="../public/styles/tokens.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+  .top { display: flex; align-items: center; gap: 14px; padding: 16px 28px; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+  .top .brand { padding: 0; }
+  .content { padding: 24px 28px; }
+  .alert-strip { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: var(--tone-bad-bg); color: var(--tone-bad-fg); }
+  .alert-strip .txt { color: var(--text-strong); }
+  .alert-strip .btn { margin-left: auto; }
+  .strip { display: grid; grid-template-columns: repeat(6, 1fr); padding: 0; }
+  .strip > div { padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; }
+  .strip > div + div { border-left: 1px solid var(--border); }
+  .strip .v { font-size: 22px; font-weight: 600; color: var(--text-strong); letter-spacing: -.01em; }
+  .strip .v small { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .lbl { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+  .main { display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap); }
+  .flow path.line { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+  .flow .live { stroke-dasharray: 7 7; animation: dash 1s linear infinite; }
+  .flow .dead { stroke: var(--src-other); stroke-dasharray: 2 6; }
+  @keyframes dash { to { stroke-dashoffset: -14; } }
+  .flow text { font-family: var(--font); }
+  .runtime-track { position: relative; height: 34px; border-radius: 10px; background: var(--bg-subtle); overflow: hidden; }
+  .runtime-track .fill { position: absolute; inset: 0 auto 0 0; display: flex; gap: 2px; }
+  .runtime-track .fill span { height: 100%; }
+  .runtime-track .now { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text-strong); border-radius: 2px; }
+  .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-faint); margin-top: 6px; }
+  .cells { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  .cells span { height: 22px; border-radius: 5px; background: repeating-linear-gradient(135deg, var(--bg-subtle) 0 4px, var(--tone-untrusted-bg) 4px 8px); }
+  .tank { width: 64px; height: 120px; border-radius: 14px; border: 2px solid var(--border); position: relative; overflow: hidden; background: repeating-linear-gradient(135deg, var(--bg-card) 0 6px, var(--tone-untrusted-bg) 6px 12px); flex: none; }
+  .tank::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 600; color: var(--tone-untrusted-fg); }
+  .al { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .al:last-child { border-bottom: 0; }
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+<div class="frame">
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="ico sq t-pri"><svg class="i"><use href="#i-zap"/></svg></span>Harbor Ridge — HR‑104</div>
+    <span class="muted">Live operations view</span>
+    <div style="flex:1"></div>
+    <span class="chip"><span class="dot ok"></span>Updated 14:22 <span class="faint">· 13 min ago</span></span>
+    <button class="iconbtn" title="Alarms"><svg class="i"><use href="#i-bell"/></svg><span class="badge">2</span></button>
+    <button class="btn primary"><svg class="i"><use href="#i-upload"/></svg>Load new JSON</button>
+  </header>
+
+  <div class="content">
+    <div class="alert-strip">
+      <svg class="i i-lg"><use href="#i-alert"/></svg>
+      <span class="txt"><b>AC Supply Failure</b> for 13h 35m — site is on solar + battery. <span class="muted">Next: check mains and confirm the power‑meter reading.</span></span>
+      <button class="btn sm">Open checklist<svg class="i i-sm"><use href="#i-right"/></svg></button>
+    </div>
+
+    <!-- KPI strip -->
+    <div class="card strip">
+      <div><span class="lbl"><span class="dot bad"></span>Mains</span><span class="v" style="color:var(--tone-bad-fg)">Down</span></div>
+      <div><span class="lbl"><svg class="i i-sm"><use href="#i-activity"/></svg>Load</span><span class="v">1.30 <small>kW</small></span></div>
+      <div><span class="lbl"><svg class="i i-sm"><use href="#i-sun"/></svg>Solar</span><span class="v">1.09 <small>kW</small></span></div>
+      <div><span class="lbl"><svg class="i i-sm"><use href="#i-battery"/></svg>Battery</span><span class="v">−2.1 <small>A · discharging</small></span></div>
+      <div><span class="lbl"><svg class="i i-sm"><use href="#i-gauge"/></svg>DC bus</span><span class="v">49.51 <small>V</small></span></div>
+      <div><span class="lbl"><svg class="i i-sm"><use href="#i-plug"/></svg>Grid outages today</span><span class="v">14</span></div>
+    </div>
+
+    <div class="main">
+      <!-- Power flow -->
+      <section class="card">
+        <div class="card-h"><span class="card-t">Power flow — now</span><span class="row" style="gap:12px;font-size:12px" ><span class="row" style="gap:6px"><svg width="22" height="4"><line x1="0" y1="2" x2="22" y2="2" stroke="var(--text-muted)" stroke-width="2.5" stroke-dasharray="5 4"/></svg>flowing</span><span class="row muted" style="gap:6px"><svg width="22" height="4"><line x1="0" y1="2" x2="22" y2="2" stroke="var(--src-other)" stroke-width="2.5" stroke-dasharray="2 5"/></svg>idle / down</span></span></div>
+        <svg class="flow" viewBox="0 0 720 280" width="100%">
+          <!-- lines -->
+          <path class="line live" stroke="var(--src-solar)" d="M170 50 C 230 50, 230 125, 290 125"/>
+          <path class="line dead" d="M170 140 H 290"/>
+          <path class="line dead" d="M170 230 C 230 230, 230 155, 290 155"/>
+          <path class="line live" stroke="var(--src-batt)" d="M550 80 C 490 80, 490 125, 430 125"/>
+          <path class="line live" stroke="var(--primary)" d="M430 155 C 490 155, 490 200, 550 200"/>
+          <!-- X on mains line -->
+          <g transform="translate(230 140)"><circle r="10" fill="var(--tone-bad-bg)"/><path d="M-4 -4 L4 4 M4 -4 L-4 4" stroke="var(--tone-bad-fg)" stroke-width="2" stroke-linecap="round"/></g>
+
+          <!-- Solar -->
+          <g transform="translate(20 22)"><rect width="150" height="56" rx="12" fill="var(--bg-card)" stroke="var(--border)"/><circle cx="28" cy="28" r="16" fill="var(--tone-ok-bg)"/><use href="#i-sun" x="19" y="19" width="18" height="18" style="color:var(--src-solar)"/><text x="54" y="24" font-size="11" fill="var(--text-muted)">Solar</text><text x="54" y="42" font-size="15" font-weight="600" fill="var(--text-strong)">1.09 kW</text></g>
+          <!-- Mains -->
+          <g transform="translate(20 112)"><rect width="150" height="56" rx="12" fill="var(--bg-card)" stroke="var(--tone-bad-bg)" stroke-width="2"/><circle cx="28" cy="28" r="16" fill="var(--tone-bad-bg)"/><use href="#i-plug" x="19" y="19" width="18" height="18" style="color:var(--tone-bad-fg)"/><text x="54" y="24" font-size="11" fill="var(--text-muted)">Mains</text><text x="54" y="42" font-size="15" font-weight="600" fill="var(--tone-bad-fg)">Down</text></g>
+          <!-- Generator -->
+          <g transform="translate(20 202)"><rect width="150" height="56" rx="12" fill="var(--bg-card)" stroke="var(--border)"/><circle cx="28" cy="28" r="16" fill="var(--tone-none-bg)"/><use href="#i-engine" x="19" y="19" width="18" height="18" style="color:var(--text-muted)"/><text x="54" y="24" font-size="11" fill="var(--text-muted)">Generator</text><text x="54" y="42" font-size="15" font-weight="600" fill="var(--text-strong)">Off</text></g>
+          <!-- DC bus -->
+          <g transform="translate(290 100)"><rect width="140" height="80" rx="14" fill="var(--text-strong)"/><text x="70" y="32" text-anchor="middle" font-size="11" fill="var(--text-faint)">DC bus</text><text x="70" y="56" text-anchor="middle" font-size="20" font-weight="600" fill="var(--bg-card)">49.51 V</text></g>
+          <!-- Battery -->
+          <g transform="translate(550 52)"><rect width="150" height="56" rx="12" fill="var(--bg-card)" stroke="var(--border)"/><circle cx="28" cy="28" r="16" fill="var(--tone-ok-bg)"/><use href="#i-battery" x="19" y="19" width="18" height="18" style="color:var(--tone-ok-fg)"/><text x="54" y="24" font-size="11" fill="var(--text-muted)">Battery · out</text><text x="54" y="42" font-size="15" font-weight="600" fill="var(--text-strong)">2.1 A</text></g>
+          <!-- Load -->
+          <g transform="translate(550 172)"><rect width="150" height="56" rx="12" fill="var(--bg-card)" stroke="var(--border)"/><circle cx="28" cy="28" r="16" fill="var(--primary-tint)"/><use href="#i-activity" x="19" y="19" width="18" height="18" style="color:var(--primary)"/><text x="54" y="24" font-size="11" fill="var(--text-muted)">Site load</text><text x="54" y="42" font-size="15" font-weight="600" fill="var(--text-strong)">1.30 kW</text></g>
+        </svg>
+      </section>
+
+      <!-- DC bus gauge -->
+      <section class="card">
+        <div class="card-h"><span class="card-t">DC bus voltage</span><span class="pill t-ok"><svg class="i"><use href="#i-check"/></svg>Healthy</span></div>
+        <svg viewBox="0 -6 140 90" width="100%" style="max-width:300px;display:block;margin:6px auto 0">
+          <path d="M10 74 A60 60 0 0 1 130 74" fill="none" stroke="var(--bg-subtle)" stroke-width="12" stroke-linecap="round"/>
+          <path d="M10 74 A60 60 0 0 1 130 74" fill="none" stroke="var(--tone-bad-bg)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="33.3 100"/>
+          <path d="M10 74 A60 60 0 0 1 130 74" fill="none" stroke="var(--src-batt)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="52.8 100"/>
+          <line x1="45" y1="30.7" x2="35" y2="13.4" stroke="var(--tone-bad-fg)" stroke-width="1.5"/>
+          <text x="70" y="62" text-anchor="middle" font-size="18" font-weight="600" fill="var(--text-strong)">49.51 V</text>
+          <text x="70" y="76" text-anchor="middle" font-size="7.5" fill="var(--text-muted)">3.5 V above low limit</text>
+          <text x="6" y="83" font-size="6.5" fill="var(--text-faint)">40</text>
+          <text x="126" y="83" font-size="6.5" fill="var(--text-faint)">58</text>
+          <text x="20" y="6" font-size="6.5" fill="var(--tone-bad-fg)">46 V limit</text>
+        </svg>
+        <div class="sep"></div>
+        <div class="col" style="gap:8px">
+          <div class="between"><span class="muted">Rectifier output</span><span class="strong">49.51 V · 0 A</span></div>
+          <div class="between"><span class="muted">Tenant DC</span><span class="strong">49.05 V</span></div>
+          <div class="between"><span class="muted">Solar current</span><span class="strong">22.0 A</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid g3">
+      <!-- Runtime -->
+      <section class="card span2">
+        <div class="card-h"><span class="card-t">Runtime so far today</span><span class="muted" style="font-size:12px">00:00 → 14:22 · totals per source</span></div>
+        <div class="runtime-track">
+          <div class="fill" style="width:59.9%">
+            <span class="c-solar" style="width:43.7%"></span>
+            <span class="c-batt" style="width:43.3%"></span>
+            <span class="c-gen" style="width:13%"></span>
+          </div>
+          <div class="now" style="left:59.9%"></div>
+        </div>
+        <div class="axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+        <div class="grid g4" style="margin-top:16px">
+          <div class="col"><span class="lbl"><span class="sw c-solar"></span>Solar <span class="faint">est.</span></span><span class="strong" style="font-size:16px">6h 17m</span></div>
+          <div class="col"><span class="lbl"><span class="sw c-batt"></span>Battery</span><span class="strong" style="font-size:16px">6h 13m</span></div>
+          <div class="col"><span class="lbl"><span class="sw c-gen"></span>Generator</span><span class="strong" style="font-size:16px">1h 52m</span></div>
+          <div class="col"><span class="lbl"><span class="sw c-grid"></span>Mains</span><span class="strong" style="font-size:16px">0h 00m</span></div>
+        </div>
+        <p class="faint" style="font-size:11.5px;margin-top:12px"><svg class="i i-sm" style="vertical-align:-2px"><use href="#i-info"/></svg> The snapshot has totals only, so the bar shows share of time, not when each source ran.</p>
+      </section>
+
+      <!-- Battery + fuel -->
+      <section class="card">
+        <div class="card-h"><span class="card-t">Battery cells</span><span class="pill t-untr"><svg class="i"><use href="#i-eyeoff"/></svg>BAM offline</span></div>
+        <div class="cells"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <p class="muted" style="font-size:12px;margin-top:8px">All 16 cells read 0 V while the bus is 49.51 V — readings hidden.</p>
+        <div class="sep"></div>
+        <div class="row" style="gap:16px;align-items:flex-start">
+          <div class="tank"></div>
+          <div class="col" style="gap:6px">
+            <span class="card-t">Fuel</span>
+            <span class="num" style="font-size:22px">0 <small>/ 558 L</small></span>
+            <span class="pill t-untr" style="align-self:flex-start">Don't trust</span>
+            <span class="muted" style="font-size:12px">Generator ran 1h 52m today.</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Alarms -->
+    <section class="card">
+      <div class="card-h"><span class="card-t">Active alarms <span class="pill t-bad">2</span></span><a class="card-link" href="#">Alarm history<svg class="i i-sm"><use href="#i-right"/></svg></a></div>
+      <div class="al"><span class="ico t-warn"><svg class="i"><use href="#i-plug"/></svg></span><div class="col" style="gap:0"><span class="strong">AC Supply Failure</span><span class="muted" style="font-size:12px">RIM · since 09 Dec 00:40</span></div><span style="flex:1"></span><span class="pill t-warn">Minor</span><span class="strong" style="width:80px;text-align:right">13h 35m</span></div>
+      <div class="al"><span class="ico t-info"><svg class="i"><use href="#i-wifi"/></svg></span><div class="col" style="gap:0"><span class="strong">Slave SIM Active</span><span class="muted" style="font-size:12px">RIM · since 09 Dec 00:00</span></div><span style="flex:1"></span><span class="pill t-info">Event</span><span class="strong" style="width:80px;text-align:right">14h 20m</span></div>
+    </section>
+  </div>
+</div>
+</div>
+<div class="proto-tag">Prototype C · Visual operations <a href="index.html">← all prototypes</a></div>
+</body>
+</html>

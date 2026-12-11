@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype E · Minimal — HR-104</title>
+<link rel="stylesheet" href="../public/styles/tokens.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 48px 28px; display: flex; flex-direction: column; gap: 20px; }
+  .head { display: flex; align-items: center; justify-content: space-between; }
+  .summary { display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; padding: 28px 32px; }
+  .summary .ico { width: 56px; height: 56px; }
+  .summary .ico .i { width: 26px; height: 26px; }
+  .summary h2 { font-size: 26px; font-weight: 600; color: var(--text-strong); letter-spacing: -.02em; }
+  .summary p { font-size: 15px; color: var(--text-muted); margin-top: 4px; }
+  .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .k { padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+  .k .top { display: flex; align-items: center; justify-content: space-between; }
+  .k .name { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+  .k .num { font-size: 30px; }
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+<div class="wrap">
+  <div class="head">
+    <div class="col" style="gap:2px">
+      <h1 class="title">Harbor Ridge — HR‑104</h1>
+      <span class="subtitle">Updated 14:22</span>
+    </div>
+    <button class="btn primary"><svg class="i"><use href="#i-upload"/></svg>Load JSON</button>
+  </div>
+
+  <section class="card summary attn">
+    <span class="ico t-bad"><svg class="i"><use href="#i-alert"/></svg></span>
+    <div>
+      <h2>Mains down for 13h 35m</h2>
+      <p>Running on solar + battery. Check the mains supply.</p>
+    </div>
+    <div class="row">
+      <span class="chip"><span class="dot bad"></span>2 alarms</span>
+      <span class="chip"><span class="dot warn"></span>10 to verify</span>
+    </div>
+  </section>
+
+  <div class="cards">
+    <div class="card k">
+      <div class="top"><span class="name">Mains</span><span class="ico t-bad"><svg class="i"><use href="#i-plug"/></svg></span></div>
+      <div class="num" style="color:var(--tone-bad-fg)">Down</div>
+    </div>
+    <div class="card k">
+      <div class="top"><span class="name">Battery</span><span class="ico t-ok"><svg class="i"><use href="#i-battery"/></svg></span></div>
+      <div class="num">−2.1<small>A</small></div>
+    </div>
+    <div class="card k">
+      <div class="top"><span class="name">Solar</span><span class="ico t-ok"><svg class="i"><use href="#i-sun"/></svg></span></div>
+      <div class="num">1.09<small>kW</small></div>
+    </div>
+    <div class="card k">
+      <div class="top"><span class="name">DC bus</span><span class="ico t-ok"><svg class="i"><use href="#i-gauge"/></svg></span></div>
+      <div class="num">49.5<small>V</small></div>
+    </div>
+    <div class="card k">
+      <div class="top"><span class="name">Fuel</span><span class="ico t-untr"><svg class="i"><use href="#i-eyeoff"/></svg></span></div>
+      <div class="num" style="color:var(--text-faint)">—</div>
+    </div>
+  </div>
+</div>
+<div class="proto-tag">Prototype E · Minimal <a href="index.html">← all prototypes</a></div>
+</body>
+</html>

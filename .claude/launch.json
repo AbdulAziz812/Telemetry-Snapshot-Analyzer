@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "dashboard", "runtimeExecutable": "node", "runtimeArgs": ["scripts/serve.mjs"], "port": 5173 }
+    { "name": "dashboard", "runtimeExecutable": "node", "runtimeArgs": ["scripts/serve.mjs"], "port": 5173 },
+    { "name": "prototypes", "runtimeExecutable": "node", "runtimeArgs": ["prototypes/serve.mjs"], "port": 5180 }
   ]
 }

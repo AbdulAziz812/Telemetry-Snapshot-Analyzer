@@ -8,6 +8,7 @@ import { parseAlarms } from '../src/data/alarms.js';
 import { calculate } from '../src/data/calculate.js';
 import { buildSummary } from '../src/ai/buildSummary.js';
 import { checkCoverage } from '../src/ai/coverage.js';
+import { readBrief } from '../src/ai/readBrief.js';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 const rules = read('config/rules.json');
@@ -59,4 +60,13 @@ test('coverage fails when an alarm or untrusted values are missing', () => {
   const r = checkCoverage(brief, summary);
   assert.equal(r.ok, false);
   assert.equal(r.checks.filter((c) => !c.ok).length, 3);
+});
+
+
+test('readBrief accepts the n8n reply in both shapes', () => {
+  const brief = { healthy: ['a'], needs_attention: ['b'], do_not_trust: [] };
+  assert.deepEqual(readBrief({ brief, generatedAt: 't' }), { brief, generatedAt: 't' });
+  assert.deepEqual(readBrief([{ output: brief }]), { brief, generatedAt: null });
+  assert.equal(readBrief([{ output: { healthy: 'x' } }]), null);
+  assert.equal(readBrief(null), null);
 });

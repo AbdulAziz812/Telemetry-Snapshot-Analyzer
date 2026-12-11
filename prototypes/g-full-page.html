@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype G · Full page — HR-104</title>
+<link rel="stylesheet" href="../public/styles/tokens.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+  body { background: var(--bg-page); }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 32px 32px 64px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* Header */
+  .head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .site { display: flex; align-items: center; gap: 14px; }
+  .site .logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--primary-gradient); color: var(--text-on-primary); }
+  .site h1 { font-size: 18px; font-weight: 600; color: var(--text-strong); letter-spacing: -.01em; }
+  .site .meta { font-size: 12.5px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+
+  /* Import dropdown */
+  .dd { position: relative; }
+  .dd-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px 0 16px; border-radius: 10px; border: 0; cursor: pointer; font: 500 13px var(--font); background: var(--primary-gradient); color: var(--text-on-primary); box-shadow: var(--shadow-button); }
+  .dd-btn .chev { width: 16px; height: 16px; margin-left: 4px; padding-left: 8px; box-sizing: content-box; border-left: 1px solid var(--primary-soft); transition: transform .15s ease; }
+  .dd-btn[aria-expanded="true"] .chev { transform: rotate(180deg); border-left: 0; border-right: 1px solid var(--primary-soft); padding: 0 8px 0 0; }
+  .menu { position: absolute; right: 0; top: calc(100% + 8px); width: 280px; padding: 6px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border); box-shadow: var(--shadow-pop); z-index: 20; opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .12s ease, transform .12s ease; }
+  .menu.open { opacity: 1; transform: none; pointer-events: auto; }
+  .mi { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; font: inherit; color: var(--text); }
+  .mi:hover, .mi:focus-visible { background: var(--bg-subtle); outline: none; }
+  .mi .ico { width: 32px; height: 32px; border-radius: 9px; }
+  .mi b { display: block; font-weight: 600; color: var(--text-strong); font-size: 13px; }
+  .mi span.d { font-size: 12px; color: var(--text-muted); }
+  .menu hr { border: 0; height: 1px; background: var(--border); margin: 6px 4px; }
+
+  /* Summary */
+  .summary { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; padding: 26px 30px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--tone-bad-fg); text-transform: uppercase; letter-spacing: .06em; }
+  .status .dot { width: 8px; height: 8px; box-shadow: 0 0 0 4px var(--tone-bad-bg); }
+  .summary h2 { font-size: 26px; font-weight: 600; color: var(--text-strong); letter-spacing: -.02em; margin: 10px 0 6px; }
+  .summary p { font-size: 14px; color: var(--text-muted); }
+  .stats { display: flex; }
+  .stat { padding: 0 28px; display: flex; flex-direction: column; gap: 2px; }
+  .stat + .stat { border-left: 1px solid var(--border); }
+  .stat b { font-size: 26px; font-weight: 600; color: var(--text-strong); letter-spacing: -.02em; }
+  .stat span { font-size: 12px; color: var(--text-muted); }
+
+  /* KPI cards */
+  .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .k { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+  .k .top { display: flex; align-items: center; gap: 10px; }
+  .k .top .ico, .ct .ico { width: 32px; height: 32px; border-radius: 10px; }
+  .k .top .ico .i, .ct .ico .i { width: 16px; height: 16px; }
+  .k .name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .k .num { font-size: 30px; }
+
+  /* Section cards */
+  .section-label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin: 8px 0 -6px; }
+  .row3 { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 16px; }
+  .row2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+  .ct { font-size: 14px; font-weight: 600; color: var(--text-strong); display: flex; align-items: center; gap: 10px; }
+  .card-h { margin-bottom: 18px; }
+  .donut { display: grid; grid-template-columns: 136px 1fr; gap: 22px; align-items: center; }
+  .legend { display: flex; flex-direction: column; gap: 12px; }
+  .legend .between > span:last-child { font-weight: 600; color: var(--text-strong); }
+  .nodes { display: flex; flex-direction: column; }
+  .node { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .node:last-child { border-bottom: 0; }
+  .node .st { margin-left: auto; font-size: 12px; color: var(--text-muted); }
+  .node.off .st { color: var(--tone-bad-fg); font-weight: 500; }
+  .kv { display: flex; flex-direction: column; gap: 12px; }
+  .kv .between > span:first-child { color: var(--text-muted); }
+  .kv .between > span:last-child { color: var(--text-strong); font-weight: 600; }
+  .brief .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .brief .counts div { border-radius: 12px; padding: 10px 12px; font-size: 12px; }
+  .brief .counts b { display: block; font-size: 20px; font-weight: 600; line-height: 1.2; }
+  .brief ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .brief li { display: flex; gap: 10px; align-items: baseline; }
+  .tbl td .val { font-weight: 600; color: var(--text-strong); }
+
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; padding: 10px 16px; border-radius: 10px; background: var(--text-strong); color: var(--bg-card); font-size: 13px; transition: .2s ease; pointer-events: none; z-index: 60; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+<div class="wrap">
+  <!-- Header -->
+  <header class="head">
+    <div class="site">
+      <span class="logo"><svg class="i i-lg"><use href="#i-zap"/></svg></span>
+      <div>
+        <h1>Harbor Ridge — HR‑104</h1>
+        <div class="meta"><span class="dot ok"></span>Updated 14:22 · 13 min ago · DG + Solar</div>
+      </div>
+    </div>
+    <div class="dd">
+      <button class="dd-btn" id="ddBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="ddMenu">
+        <svg class="i"><use href="#i-upload"/></svg>Import
+        <svg class="i chev"><use href="#i-down"/></svg>
+      </button>
+      <div class="menu" id="ddMenu" role="menu" aria-labelledby="ddBtn">
+        <button class="mi" role="menuitem" data-msg="Choose a JSON file to import…">
+          <span class="ico t-warn"><svg class="i"><use href="#i-upload"/></svg></span>
+          <span><b>Import JSON file</b><span class="d">Upload a new telemetry snapshot</span></span>
+        </button>
+        <button class="mi" role="menuitem" data-msg="Sample data loaded">
+          <span class="ico t-info"><svg class="i"><use href="#i-file"/></svg></span>
+          <span><b>Load sample data</b><span class="d">Reset to the built‑in snapshot</span></span>
+        </button>
+        <hr>
+        <button class="mi" role="menuitem" data-msg="Opening raw JSON…">
+          <span class="ico t-none"><svg class="i"><use href="#i-code"/></svg></span>
+          <span><b>View raw JSON</b><span class="d">Sensitive fields removed</span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Summary -->
+  <section class="card summary">
+    <div>
+      <span class="status"><span class="dot bad"></span>Needs attention</span>
+      <h2>Mains down for 13h 35m</h2>
+      <p>Site is running on solar and battery. Check the mains supply.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>2</b><span>Active alarms</span></div>
+      <div class="stat"><b>10</b><span>To verify</span></div>
+      <div class="stat"><b>5/7</b><span>Nodes online</span></div>
+    </div>
+  </section>
+
+  <!-- KPI cards -->
+  <div class="cards">
+    <div class="card k">
+      <div class="top"><span class="ico t-bad"><svg class="i"><use href="#i-plug"/></svg></span><span class="name">Mains</span></div>
+      <div class="num" style="color:var(--tone-bad-fg)">Down</div>
+      <span class="pill t-bad" style="align-self:flex-start">Failed</span>
+    </div>
+    <div class="card k">
+      <div class="top"><span class="ico t-ok"><svg class="i"><use href="#i-battery"/></svg></span><span class="name">Battery</span></div>
+      <div class="num">−2.1<small>A</small></div>
+      <span class="pill t-warn" style="align-self:flex-start">Discharging</span>
+    </div>
+    <div class="card k">
+      <div class="top"><span class="ico t-ok"><svg class="i"><use href="#i-sun"/></svg></span><span class="name">Solar</span></div>
+      <div class="num">1.09<small>kW</small></div>
+      <span class="pill t-ok" style="align-self:flex-start">Producing</span>
+    </div>
+    <div class="card k">
+      <div class="top"><span class="ico t-info"><svg class="i"><use href="#i-gauge"/></svg></span><span class="name">DC bus</span></div>
+      <div class="num">49.5<small>V</small></div>
+      <span class="pill t-ok" style="align-self:flex-start">Normal</span>
+    </div>
+    <div class="card k">
+      <div class="top"><span class="ico t-untr"><svg class="i"><use href="#i-fuel"/></svg></span><span class="name">Fuel</span></div>
+      <div class="num" style="color:var(--text-faint)">—</div>
+      <span class="pill t-untr" style="align-self:flex-start">Unreliable</span>
+    </div>
+  </div>
+
+  <!-- Power & site -->
+  <div class="section-label">Power & site</div>
+  <div class="row3">
+    <section class="card">
+      <div class="card-h"><span class="ct">Runtime today</span><span class="muted" style="font-size:12px">00:00 – 14:22</span></div>
+      <div class="donut">
+        <svg viewBox="0 0 120 120" width="136" height="136">
+          <circle cx="60" cy="60" r="48" fill="none" stroke="var(--bg-subtle)" stroke-width="13"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="var(--src-solar)" stroke-width="13" pathLength="100" stroke-dasharray="43 57" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="var(--src-batt)" stroke-width="13" pathLength="100" stroke-dasharray="42 58" stroke-dashoffset="-44.5" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="var(--src-gen)" stroke-width="13" pathLength="100" stroke-dasharray="11 89" stroke-dashoffset="-88" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+          <text x="60" y="58" text-anchor="middle" font-size="16" font-weight="600" fill="var(--text-strong)">14h 22m</text>
+          <text x="60" y="73" text-anchor="middle" font-size="9" fill="var(--text-muted)">total</text>
+        </svg>
+        <div class="legend">
+          <div class="between"><span class="row" style="gap:8px"><span class="sw c-solar"></span>Solar</span><span>6h 17m</span></div>
+          <div class="between"><span class="row" style="gap:8px"><span class="sw c-batt"></span>Battery</span><span>6h 13m</span></div>
+          <div class="between"><span class="row" style="gap:8px"><span class="sw c-gen"></span>Generator</span><span>1h 52m</span></div>
+          <div class="between"><span class="row" style="gap:8px"><span class="sw c-grid"></span>Mains</span><span>0h 00m</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><span class="ct"><span class="ico t-warn"><svg class="i"><use href="#i-wifi"/></svg></span>Site connection</span><span class="pill t-warn">5 / 7</span></div>
+      <div class="nodes">
+        <div class="node off"><span class="dot bad"></span>Power meter (PMM)<span class="st">Offline</span></div>
+        <div class="node off"><span class="dot bad"></span>Battery monitor (BAM)<span class="st">Offline</span></div>
+        <div class="node"><span class="dot ok"></span>Gateway · ATS · FUL<span class="st">Online</span></div>
+        <div class="node"><span class="dot ok"></span>BIM · SNMP<span class="st">Online</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><span class="ct"><span class="ico t-none"><svg class="i"><use href="#i-engine"/></svg></span>Generator & security</span></div>
+      <div class="kv">
+        <div class="between"><span>Generator</span><span>Off</span></div>
+        <div class="between"><span>Ran today</span><span>1h 52m</span></div>
+        <div class="between"><span>Grid outages today</span><span>14</span></div>
+        <div class="sep" style="margin:2px 0"></div>
+        <div class="between"><span>E‑fence</span><span class="pill t-warn">Raised</span></div>
+        <div class="between"><span>Vibration 2</span><span class="pill t-warn">Raised</span></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Alarms & AI -->
+  <div class="section-label">Alarms & insights</div>
+  <div class="row2">
+    <section class="card">
+      <div class="card-h"><span class="ct"><span class="ico t-bad"><svg class="i"><use href="#i-bell"/></svg></span>Active alarms</span><a class="card-link" href="#">History<svg class="i i-sm"><use href="#i-right"/></svg></a></div>
+      <table class="tbl">
+        <thead><tr><th>Alarm</th><th>Severity</th><th>Source</th><th>Started</th><th class="r">Duration</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">AC Supply Failure</td><td><span class="pill t-warn">Minor</span></td><td class="muted">RIM</td><td class="muted">09 Dec, 00:40</td><td class="r strong">13h 35m</td></tr>
+          <tr><td class="strong">Slave SIM Active</td><td><span class="pill t-info">Event</span></td><td class="muted">RIM</td><td class="muted">09 Dec, 00:00</td><td class="r strong">14h 20m</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card brief">
+      <div class="card-h"><span class="ct"><span class="ico t-pri"><svg class="i"><use href="#i-sparkles"/></svg></span>AI brief</span><a class="card-link" href="#">Full brief<svg class="i i-sm"><use href="#i-right"/></svg></a></div>
+      <div class="counts">
+        <div class="t-ok"><b>6</b>Healthy</div>
+        <div class="t-warn"><b>6</b>Attention</div>
+        <div class="t-untr"><b>6</b>Don't trust</div>
+      </div>
+      <ul>
+        <li><span class="dot warn"></span>On solar + battery since grid failure.</li>
+        <li><span class="dot warn"></span>Fuel 0 L conflicts with 1h 52m generator run.</li>
+        <li><span class="dot ok"></span>All 3 solar strings communicating.</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- Data quality -->
+  <div class="section-label">Data quality</div>
+  <section class="card">
+    <div class="card-h"><span class="ct"><span class="ico t-untr"><svg class="i"><use href="#i-eyeoff"/></svg></span>Readings not to trust</span><span class="muted" style="font-size:12px">49 flagged values · 6 shown</span></div>
+    <table class="tbl">
+      <thead><tr><th>Reading</th><th>Value</th><th>Why</th><th class="r">Status</th></tr></thead>
+      <tbody>
+        <tr><td class="strong">Fuel volume</td><td class="val">0 L</td><td class="muted">Generator ran 1h 52m today</td><td class="r"><span class="pill t-untr">Don't trust</span></td></tr>
+        <tr><td class="strong">Fuel temperature</td><td class="val">−33.3 °C</td><td class="muted">Outside −20 to 80 °C</td><td class="r"><span class="pill t-untr">Don't trust</span></td></tr>
+        <tr><td class="strong">Battery cells (16)</td><td class="val">0 V</td><td class="muted">DC bus reads 49.51 V</td><td class="r"><span class="pill t-untr">Don't trust</span></td></tr>
+        <tr><td class="strong">Tenant power</td><td class="val">−9807 kW</td><td class="muted">Negative power not possible</td><td class="r"><span class="pill t-untr">Don't trust</span></td></tr>
+        <tr><td class="strong">Power meter (PMM)</td><td class="val">—</td><td class="muted">Node offline</td><td class="r"><span class="pill t-none">No data</span></td></tr>
+        <tr><td class="strong">Battery monitor (BAM)</td><td class="val">—</td><td class="muted">Node offline</td><td class="r"><span class="pill t-none">No data</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="proto-tag">Prototype G · Full page <a href="index.html">← all prototypes</a></div>
+<script>
+  const btn = document.getElementById('ddBtn');
+  const menu = document.getElementById('ddMenu');
+  const items = [...menu.querySelectorAll('.mi')];
+  const toast = document.getElementById('toast');
+  const setOpen = (open, focusFirst) => {
+    btn.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('open', open);
+    if (open && focusFirst) items[0].focus();
+  };
+  btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true', false));
+  btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true, true); } });
+  menu.addEventListener('keydown', (e) => {
+    const i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setOpen(false); btn.focus(); } });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.dd')) setOpen(false); });
+  items.forEach((it) => it.addEventListener('click', () => {
+    setOpen(false);
+    toast.textContent = it.dataset.msg + ' (prototype)';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1800);
+  }));
+</script>
+</body>
+</html>

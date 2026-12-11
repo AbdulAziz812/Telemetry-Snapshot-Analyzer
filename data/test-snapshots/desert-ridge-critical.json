@@ -1,0 +1,235 @@
+{
+  "site_name": "Desert Ridge",
+  "site_code": "DR-512",
+  "site_classification": "DG+Grid",
+  "site_rectifier_brand": "Vertiv",
+  "site_battery_brand": "Vision",
+  "rectifier_vendor": "VERTIV",
+  "update_time": "11 December 2026 | 08:05 AM",
+  "time_diff": 95,
+  "comm_status": "ONLINE_AMBER",
+  "data_miss_status": 1,
+  "site_outage_status": 1,
+  "power_source": "LOWBATT",
+  "power_sources": {
+    "MP": 1,
+    "GEN": 3,
+    "BATT": 2,
+    "LOWBATT": 4,
+    "CPO": 0,
+    "SOLAR": 7,
+    "SOLAR BATTERY": 8,
+    "SOLAR GEN": 9,
+    "SOLAR BATT GEN": 10,
+    "SITEDOWN": 15
+  },
+  "power_sources_used": {
+    "MP": 0,
+    "BATT": "39600",
+    "LOWBATT": 0,
+    "GEN": 0,
+    "IMPGEN": 0,
+    "CPO": 0,
+    "OFFLINE": 0
+  },
+  "power_availability": "0:00",
+  "power_unavailability": "11:00",
+  "no_outages": "3",
+  "mp_runtime_today": "0:00",
+  "gen_runtime_today": "0:00",
+  "gen_runtime_today_per": 0,
+  "gen_runtime_today_sec": 0,
+  "batt_runtime_today": "11:00",
+  "cpo_runtime_today": "0:00",
+  "node_gtw_status": 1,
+  "node_ats_status": 1,
+  "node_pmm_status": 1,
+  "node_ful_status": 0,
+  "node_bim_status": 1,
+  "node_bam_status": 1,
+  "snmp_status": 0,
+  "rectifier_state": 44.8,
+  "rectifier_voltage": 44.8,
+  "rectifier_current": 0,
+  "systemVoltage": 44.82,
+  "dc_voltage": 44.8,
+  "tbv_rectifier_tenent_dc_voltage": 44.5,
+  "battery_bank_voltage": 44.8,
+  "rectifier_load_i": 24.6,
+  "rectifier_battery_i": -24.6,
+  "bb_threshold": 46,
+  "temperature_rectifier": 41.2,
+  "temperature_battery": 39.8,
+  "temperature_ambient": 44.1,
+  "du1_total_current": 24.514,
+  "du2_total_current": 0.019,
+  "du3_total_current": 0.764,
+  "tenent_module_dci": [
+    8.1,
+    "--",
+    7.9,
+    "--",
+    8.6,
+    "--"
+  ],
+  "kw_tenent_module_dci": [
+    0.36,
+    0,
+    0.35,
+    0,
+    0.39,
+    0
+  ],
+  "tentnt_kw": [
+    0.36,
+    0,
+    0.35,
+    0,
+    0.39,
+    0
+  ],
+  "rectifier_solar_installed": "2",
+  "rectifier_solar_communicating": "1",
+  "rectifier_solar_used_capacity": 2.4,
+  "rectifier_solar_current": 3.1,
+  "rectifier_solar_power": 0.14,
+  "rectifier_solar_input_current": 1.6,
+  "rectifier_solar_input_power": 0.15,
+  "rectifier_solar_mode": "1",
+  "dc_kwh": 22.4,
+  "genset_state": 0,
+  "gen_status_1": 0,
+  "gen_status_2": 0,
+  "gen_voltage_phase": [
+    0,
+    0,
+    0
+  ],
+  "coolant_temp": 0,
+  "oil_pressure": 0,
+  "gen_batt_voltage": 9.6,
+  "main_voltage_phase": [
+    0,
+    0,
+    0
+  ],
+  "main_current_phase": [
+    0,
+    0,
+    0
+  ],
+  "cp_power_factor": [
+    1,
+    1,
+    1
+  ],
+  "cp_kwh": 3265,
+  "cp_kvarh_pm": 457.8,
+  "cp_frequency_pm": 0,
+  "ats_kwh": 0,
+  "meter_update_time_formated": "11 December 2026 | 08:04 AM",
+  "fuel_stats": {
+    "raw": 4,
+    "volume": 22,
+    "capacity": 558,
+    "volume_start": 22,
+    "usage": 0
+  },
+  "fuel_temperature": 35.2,
+  "fuel_consumption_today": 0,
+  "fuel_consumption_month": 96.3,
+  "last_refill_time": "14 NOV 26",
+  "last_refill_amount": "250",
+  "last_refill_percentage": 45,
+  "last_theft_time": "28 FEB 24",
+  "last_theft_amount": 36.57,
+  "total_theft": 43.01,
+  "door1_status": "1",
+  "door_db_status": "0",
+  "e_fence_alarm": 0,
+  "fuel_enclosure": "0",
+  "smoke": 0,
+  "water": 0,
+  "atw_vibration_1": "0",
+  "atw_vibration_2": "0",
+  "rectifier_lock_status": 200,
+  "rectifier_door_status": 100,
+  "battery_strings_v": {
+    "string1": [
+      11.2,
+      11.2,
+      11.1,
+      11.3
+    ],
+    "string2": [
+      11.2,
+      11.1,
+      11.2,
+      11.2
+    ],
+    "string3": [
+      11.2,
+      11.2,
+      11.2,
+      11.1
+    ],
+    "string4": [
+      11.1,
+      11.2,
+      11.2,
+      11.2
+    ]
+  },
+  "bam2_string4": [
+    11.1,
+    11.2,
+    11.2,
+    11.2
+  ],
+  "bam2_tbv": 44.7,
+  "panel_port_array": {
+    "1": {
+      "PT": "ATS2.0",
+      "PORT": "P1",
+      "TS": 1796808067
+    }
+  },
+  "alarms": [
+    {
+      "id": "91200001",
+      "type": "RIM",
+      "start": "2026-12-11 07:20:00+05",
+      "duration_sec": 2700,
+      "severity": "Critical",
+      "threshold": "Battery Low Voltage",
+      "status": "Needs Attention"
+    },
+    {
+      "id": "91200002",
+      "type": "RIM",
+      "start": "2026-12-10 21:05:00+05",
+      "duration_sec": 39600,
+      "severity": "Critical",
+      "threshold": "Generator Fail to Start",
+      "status": "Needs Attention"
+    },
+    {
+      "id": "91200003",
+      "type": "RIM",
+      "start": "2026-12-10 21:00:00+05",
+      "duration_sec": 39900,
+      "severity": "Major",
+      "threshold": "Mains Failure",
+      "status": "Needs Attention"
+    },
+    {
+      "id": "91200004",
+      "type": "RIM",
+      "start": "2026-12-11 06:10:00+05",
+      "duration_sec": 7020,
+      "severity": "Major",
+      "threshold": "Door Open",
+      "status": "Needs Attention"
+    }
+  ]
+}
