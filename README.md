@@ -44,7 +44,7 @@ Loading a snapshot (the sample, the saved one, or an import) shows a pipeline ov
 | `config/` | `rules.json` (DQ-01…DQ-16 limits and field lists), `labels.json` (labels, units, statuses, severities, sources) |
 | `src/data/` | Pure logic: `load` → `validate` → `clean` + `rules` → `alarms` → `calculate` → `siteView` (status sentence and cards); `issues` groups flagged values |
 | `src/ai/` | `buildSummary` (what the AI sees), `getBrief` (call, cache, fallback), `coverage` (checks the brief against the data) |
-| `src/ui/` | `overview.js` (summary, cards, charts, details), `pipeline.js` (loading overlay), `loadDialog.js` (import), `themeInit.js`; all text set with `textContent`. The older section renderers are unused since the redesign |
+| `src/ui/` | `overview.js` (summary, cards, charts, details), `pipeline.js` (loading overlay), `loadDialog.js` (import), `themeInit.js`, `icons.js`, `dom.js`; all text set with `textContent` |
 | `src/main.js` | Wires everything together |
 | `public/` | `index.html`; `styles/tokens.css` holds every colour from the reference design, `styles.css` the components |
 | `prompts/` | `operator-brief.txt`, the only copy of the agent's prompt |

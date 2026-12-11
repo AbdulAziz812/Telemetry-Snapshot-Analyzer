@@ -69,4 +69,3 @@ Triage-first overview with plain titles and status words, donut and gauge charts
 - **n8n workflow:** `n8n/workflow.json` sets the chat model to temperature 0. The copy in n8n Cloud keeps 0.2 until it is re-imported or the Chat model node is changed by hand.
 - **n8n reliability:** n8n Cloud sometimes answers "502 Bad gateway" (4 of 12 calls on 12 Dec 2026). The page retries once and then shows the automatic checks; the cause is on the n8n instance (check its Executions and plan limits).
 - **Firefox:** not tested. Only the Chromium engine was used, which is the same engine as Chrome and Edge.
-- **Old section renderers:** `src/ui/aiBrief.js`, `alarmsTable.js`, `analytics.js`, `cards.js`, `dataQuality.js`, `header.js`, `rawJson.js` are no longer used by the page since the redesign.
