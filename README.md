@@ -43,7 +43,7 @@ Every card has the same parts: a question, a big answer, one line saying what it
 | Folder | What's in it |
 |---|---|
 | `data/` | `snapshot.json` (the raw snapshot, unchanged) and `brief.sample.json` (a saved AI brief for it) |
-| `config/` | `rules.json` (DQ-01…DQ-16 limits and field lists), `labels.json` (labels, units, statuses, severities, sources), `local.example.json` |
+| `config/` | `rules.json` (DQ-01…DQ-16 limits and field lists), `labels.json` (labels, units, statuses, severities, sources) |
 | `src/data/` | Pure logic: `load` → `validate` → `clean` + `rules` → `alarms` → `calculate` → `siteView` (status sentence and cards); `issues` groups flagged values |
 | `src/ai/` | `buildSummary` (what the AI sees), `getBrief` (call, cache, fallback), `coverage` (checks the brief against the data) |
 | `src/ui/` | One renderer per section; all text set with `textContent` |
@@ -90,7 +90,7 @@ Webhook (Header Auth) → Validate request → Is valid?
 2. **Chat model** node: choose a credential. n8n's free OpenAI credits work, or add your own OpenAI key.
 3. **Webhook** node: set Header Auth with Name `X-Brief-Token` and a long random string as the Value.
 4. Save the workflow, set it to **Active**, and copy the **Production URL**.
-5. For local use, copy `config/local.example.json` to `config/local.json`, then fill in `aiWebhookUrl` and `aiWebhookToken`.
+5. For local use, copy `.env.example` to `.env`, then fill in `AI_WEBHOOK_URL` and `AI_WEBHOOK_TOKEN` (the same variables Vercel uses).
 6. Run `node scripts/test-webhook.mjs`. You should see `HTTP 200` and a brief.
 
 ## Vercel deployment

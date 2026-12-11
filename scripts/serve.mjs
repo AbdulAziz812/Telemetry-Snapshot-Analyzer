@@ -1,7 +1,8 @@
 // Minimal local server for development.
-// - Serves only the folders the dashboard needs; never config/local.json.
-// - POST /api/brief forwards { prompt, summary } to the n8n webhook, adding the token
-//   from git-ignored config/local.json, so no secret ever reaches the browser.
+// - Serves only the folders the dashboard needs; never .env or config/local.json.
+// - POST /api/brief forwards { prompt, summary } to the n8n webhook, adding the token from the
+//   AI_WEBHOOK_* environment variables (same names as on Vercel), so no secret reaches the browser.
+//   Locally they are read from the git-ignored .env file; real environment variables win.
 
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -10,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { readBrief } from '../src/ai/readBrief.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+try { process.loadEnvFile(join(ROOT, '.env')); } catch { /* no .env: use the real environment */ }
 const PORT = Number(process.env.PORT) || 5173;
 const ALLOWED = ['public', 'src', 'data', 'config', 'prompts'];
 const BLOCKED = new Set([join('config', 'local.json')]);
@@ -55,14 +57,11 @@ async function handleBrief(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Use POST' });
   if (!sameOrigin(req)) return json(res, 403, { error: 'Cross-origin requests are not allowed' });
 
-  let local;
-  try {
-    local = JSON.parse(await readFile(join(ROOT, 'config', 'local.json'), 'utf8'));
-  } catch {
-    return json(res, 503, { error: 'AI not configured (config/local.json missing)' });
-  }
-  if (!local.aiWebhookUrl || !local.aiWebhookToken || String(local.aiWebhookUrl).includes('REPLACE_ME')) {
-    return json(res, 503, { error: 'AI not configured (fill in config/local.json)' });
+  const webhookUrl = process.env.AI_WEBHOOK_URL;
+  const webhookHeader = process.env.AI_WEBHOOK_HEADER || 'X-Brief-Token';
+  const webhookToken = process.env.AI_WEBHOOK_TOKEN;
+  if (!webhookUrl || !webhookToken) {
+    return json(res, 503, { error: 'AI not configured (set AI_WEBHOOK_URL and AI_WEBHOOK_TOKEN in .env)' });
   }
 
   let body;
@@ -74,9 +73,9 @@ async function handleBrief(req, res) {
   if (!body.summary || typeof body.summary !== 'object') return json(res, 400, { error: 'Summary missing' });
 
   try {
-    const upstream = await fetch(local.aiWebhookUrl, {
+    const upstream = await fetch(webhookUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', [local.aiWebhookHeader ?? 'X-Brief-Token']: local.aiWebhookToken },
+      headers: { 'Content-Type': 'application/json', [webhookHeader]: webhookToken },
       body: JSON.stringify({ prompt, summary: body.summary }),
       signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     });

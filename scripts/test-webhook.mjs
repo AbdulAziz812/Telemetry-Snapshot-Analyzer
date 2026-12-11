@@ -1,8 +1,8 @@
 // Sprint 2 check of the n8n agent: `node scripts/test-webhook.mjs [path/to/snapshot.json]`
-// Reads the webhook URL and token from config/local.json (git-ignored).
+// Reads AI_WEBHOOK_URL / AI_WEBHOOK_HEADER / AI_WEBHOOK_TOKEN from .env (git-ignored) or the environment.
 // Sends the repo prompt plus a basic cleaned summary; Sprint 3 replaces this summary with src/ai/buildSummary.js.
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { cleanSnapshot } from '../src/data/clean.js';
 import { parseAlarms } from '../src/data/alarms.js';
 import { calculate } from '../src/data/calculate.js';
@@ -10,14 +10,10 @@ import { calculate } from '../src/data/calculate.js';
 const root = new URL('..', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 
-const localPath = new URL('config/local.json', root);
-if (!existsSync(localPath)) {
-  console.error('Missing config/local.json. Copy config/local.example.json and fill in the webhook URL and token.');
-  process.exit(1);
-}
-const local = JSON.parse(readFileSync(localPath, 'utf8'));
-if (!local.aiWebhookUrl || local.aiWebhookUrl.includes('REPLACE_ME')) {
-  console.error('Set aiWebhookUrl and aiWebhookToken in config/local.json first.');
+try { process.loadEnvFile(new URL('.env', root)); } catch { /* use the real environment */ }
+const local = { aiWebhookUrl: process.env.AI_WEBHOOK_URL, aiWebhookHeader: process.env.AI_WEBHOOK_HEADER || 'X-Brief-Token', aiWebhookToken: process.env.AI_WEBHOOK_TOKEN };
+if (!local.aiWebhookUrl || !local.aiWebhookToken) {
+  console.error('Set AI_WEBHOOK_URL and AI_WEBHOOK_TOKEN in .env (or the environment) first.');
   process.exit(1);
 }
 
