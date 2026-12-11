@@ -61,12 +61,12 @@ h1, h2, h3, p { margin: 0; }
 .sidebar-foot { margin-top: auto; padding: 14px; border-radius: var(--radius-card); background: linear-gradient(160deg, var(--primary-tint) 0%, var(--bg-card) 70%); border: 1px solid var(--border); font-size: var(--fs-small); color: var(--text-muted); line-height: 1.5; }
 .sidebar-foot strong { display: block; color: var(--text-strong); font-size: var(--fs-body); margin-bottom: 4px; }
 
-.main { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+.main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-.telemetry-group { display: flex; flex-direction: column; gap: 12px; }
+.telemetry-group { display: flex; flex-direction: column; gap: 9px; }
 .group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 2px 4px 0; }
 .group-kicker { color: var(--primary); font-size: var(--fs-small); font-weight: var(--fw-semibold); }
-.group-head h2 { margin-top: 2px; font-size: 18px; font-weight: var(--fw-semibold); color: var(--text-strong); }
+.group-head h2 { margin-top: 2px; font-size: 16px; font-weight: var(--fw-semibold); color: var(--text-strong); }
 .group-description { color: var(--text-muted); font-size: var(--fs-small); text-align: right; }
 .group-grid { display: grid; gap: var(--gap); align-items: stretch; }
 .group-grid-1 { grid-template-columns: minmax(0, 1fr); }
@@ -331,7 +331,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 /* ---- Sprint 4: operator view (US-15.1, US-15.15) ---- */
 .kpi-icon.c-muted { background: var(--text-faint); }
 
-.status-banner { display: flex; gap: 14px; align-items: flex-start; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--tone-none-fg); border-radius: 0; box-shadow: var(--shadow-card); padding: 16px 20px; }
+.status-banner { display: flex; gap: 12px; align-items: flex-start; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--tone-none-fg); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 14px 16px; }
 .status-banner.state-ok { border-left-color: var(--tone-ok-fg); }
 .status-banner.state-verify { border-left-color: var(--tone-warn-fg); }
 .status-banner.state-attention { border-left-color: var(--tone-bad-fg); }
@@ -347,7 +347,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .op-grid { display: grid; gap: var(--gap); }
 .op-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .op-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.op-card { display: flex; flex-direction: column; gap: 6px; border-top: 3px solid transparent; }
+.op-card { display: flex; flex-direction: column; gap: 5px; border-top: 3px solid transparent; padding: 14px; }
 .op-card.state-ok { border-top-color: var(--tone-ok-fg); }
 .op-card.state-verify { border-top-color: var(--tone-warn-fg); }
 .op-card.state-attention { border-top-color: var(--tone-bad-fg); }
@@ -356,7 +356,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .op-link:hover { box-shadow: var(--shadow-hover, var(--shadow-card)); }
 .op-head { display: flex; align-items: center; gap: 10px; }
 .op-title { flex: 1; font-size: var(--fs-body); font-weight: 500; color: var(--text); }
-.op-answer { font-size: var(--fs-kpi); font-weight: var(--fw-semibold); color: var(--text-strong); letter-spacing: -.02em; line-height: 1.2; margin-top: 6px; }
+.op-answer { font-size: 25px; font-weight: var(--fw-semibold); color: var(--text-strong); letter-spacing: -.02em; line-height: 1.15; margin-top: 4px; }
 .op-meaning { font-size: var(--fs-small); color: var(--text-muted); line-height: 1.45; }
 .card-details { margin-top: 6px; border-top: 1px solid var(--border); }
 .card-details summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 9px 0 2px; color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; }
@@ -396,9 +396,11 @@ details.fold .card-head { justify-content: flex-end; }
   .op-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .group-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 600px) {
+@media (max-width: 720px) {
   .op-grid-4, .op-grid-3 { grid-template-columns: minmax(0, 1fr); }
   .group-grid-2, .group-grid-4 { grid-template-columns: minmax(0, 1fr); }
   .group-head { display: block; }
   .group-description { margin-top: 4px; text-align: left; }
+  .page-head { align-items: flex-start; }
+  .status-text { font-size: 18px; }
 }
