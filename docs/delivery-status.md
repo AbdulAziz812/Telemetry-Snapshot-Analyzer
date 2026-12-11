@@ -44,7 +44,7 @@ Every epic in `SCRUM-PLAN.md` is done. This page lists what was delivered, where
 
 ## Sprint 4 — operator clarity (E15)
 
-Card layout with a status sentence (US-15.15, US-15.1). Fields shown, moved to Data quality or excluded exactly as in the owner's field map (US-15.4 … US-15.10). The 4 operator states, with issues counted by cause: 10, not 57 (US-15.11). The 5-question test is in `qa-checklist.md` (US-15.13). The AI summary, prompt and saved brief were updated (US-15.14). The follow-up readability pass adds a prominent next-action summary, larger answer-first typography, plain-language labels, expandable card details, and removes the redundant sidebar (US-15.16 … US-15.20).
+Card layout with a status sentence (US-15.15, US-15.1). The view is organized into the five required telemetry groups. Fields shown, moved to Data quality or excluded exactly as in the owner's field map (US-15.4 … US-15.10). The 4 operator states, with issues counted by cause: 10, not 57 (US-15.11). The 5-question test is in `qa-checklist.md` (US-15.13). The AI summary, prompt and saved brief were updated (US-15.14). The follow-up readability pass adds a prominent next-action summary, larger answer-first typography, plain-language labels, expandable card details, and removes the redundant sidebar (US-15.16 … US-15.20).
 
 ## Open items
 

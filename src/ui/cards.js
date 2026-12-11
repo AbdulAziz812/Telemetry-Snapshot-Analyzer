@@ -62,6 +62,16 @@ export function renderDetailCards(view) {
   return el('div', { class: 'op-grid op-grid-3', id: 'site' }, view.detail.map((c) => renderCard(c)));
 }
 
+export function renderGroup(number, title, description, content, className = '') {
+  return el('section', { class: `telemetry-group ${className}`.trim(), 'aria-labelledby': `group-${number}-title` },
+    el('div', { class: 'group-head' },
+      el('div', {}, el('p', { class: 'group-kicker' }, `Group ${number}`), el('h2', { id: `group-${number}-title` }, title)),
+      el('p', { class: 'group-description' }, description),
+    ),
+    content,
+  );
+}
+
 /** Collapsible section wrapper (AI brief, data quality, analytics). */
 export function fold(id, title, summaryExtra, content, { open = false } = {}) {
   return el('details', { class: 'card fold', id: `${id}-fold`, open },

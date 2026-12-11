@@ -1,6 +1,6 @@
 # Site Telemetry Dashboard — Harbor Ridge — HR-104
 
-A one-page dashboard for one DG + Solar telemetry snapshot. It has four parts:
+A one-page dashboard for one DG + Solar telemetry snapshot. It has five telemetry groups plus supporting insights:
 - **site state** in five groups
 - **data analytics**
 - a **data-quality list**
@@ -26,9 +26,11 @@ The dashboard works without the AI.
 |---|---|
 | Header | Site name and code (from the JSON), classification, **issues to verify**, **active alarms**, **Load new JSON**, **Reset to sample** |
 | Status banner | One sentence about the whole site, e.g. "Running on solar + battery — mains failed 13h 35m ago (AC Supply Failure)." |
-| Headline cards | What powers the site? · Is the battery holding? · How much fuel is left? · Any active alarms? |
-| Detail cards | Mains · Generator · Solar · DC bus · Comms and nodes · Security sensors |
-| Active alarms | Any number of rows: id, type, start, duration, severity, threshold, status |
+| Group 1 — Site and communication | Comms, nodes, security sensors, freshness and site state |
+| Group 2 — Power source and runtimes | Current source, battery, generator and mains/runtime details |
+| Group 3 — DC bus and solar | DC health, load, tenants, solar and battery evidence |
+| Group 4 — Fuel | Fuel level, consistency check, usage and history |
+| Group 5 — Active alarms | Any number of rows: id, type, start, duration, severity, threshold, status |
 | AI operator brief *(folded)* | Healthy / Needs attention / Do not trust, with a coverage check |
 | Data quality *(folded)* | Every flagged value with status, reason and rule, worst first |
 | Data analytics *(folded)* | 4 metrics with formula, source fields and a cross-check |

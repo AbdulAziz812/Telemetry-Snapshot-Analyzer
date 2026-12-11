@@ -7,7 +7,7 @@ import { calculate } from './data/calculate.js';
 import { validateShape, parseJsonText } from './data/validate.js';
 import { el } from './ui/dom.js';
 import { renderHeader } from './ui/header.js';
-import { renderStatusBanner, renderHeadlineCards, renderDetailCards, fold } from './ui/cards.js';
+import { renderStatusBanner, renderCard, renderGroup, fold } from './ui/cards.js';
 import { buildSiteView } from './data/siteView.js';
 import { renderAlarms } from './ui/alarmsTable.js';
 import { renderAnalytics } from './ui/analytics.js';
@@ -37,13 +37,21 @@ const actions = {
 };
 
 function render(model) {
+  const cards = Object.fromEntries([...model.view.headline, ...model.view.detail].map((c) => [c.id, c]));
   root.replaceChildren(
     el('main', { class: 'main' },
       renderHeader(model, model.view, actions),
       renderStatusBanner(model.view),
-      renderHeadlineCards(model.view),
-      renderDetailCards(model.view),
-      renderAlarms(model),
+      renderGroup(1, 'Site and communication', 'Can the site report reliably, and are its sensors clear?',
+        el('div', { class: 'group-grid group-grid-2' }, renderCard(cards.comms), renderCard(cards.sensors))),
+      renderGroup(2, 'Power source and today’s runtimes', 'What is powering the site, and how long has each source run?',
+        el('div', { class: 'group-grid group-grid-4' }, renderCard(cards['power-now']), renderCard(cards.battery), renderCard(cards.generator), renderCard(cards.mains))),
+      renderGroup(3, 'DC bus and solar', 'Is the DC system healthy, and is solar contributing?',
+        el('div', { class: 'group-grid group-grid-2' }, renderCard(cards.dc), renderCard(cards.solar))),
+      renderGroup(4, 'Fuel', 'How much fuel is reported, and can that reading be trusted?',
+        el('div', { class: 'group-grid group-grid-1' }, renderCard(cards.fuel))),
+      renderGroup(5, 'Active alarms', 'What needs operator attention right now?',
+        el('div', { class: 'group-grid group-grid-2' }, renderCard(cards['alarms-card']), renderAlarms(model))),
       fold('brief', 'AI operator brief', 'Generating…', renderBriefLoading()),
       fold('quality', 'Data quality', `${model.view.toVerify} issues to verify · ${model.clean.issues.length} flagged values`, renderDataQuality(model)),
       fold('analytics', 'Data analytics', 'Formulas and cross-checks', renderAnalytics(model)),
