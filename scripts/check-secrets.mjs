@@ -17,6 +17,7 @@ const ALLOW = [
   /https?:\/\/example\.com/i,
   /^https:\/\/github\.com\/$/,   // README handover placeholder (github.com/<you>/<repo>)
   /https?:\/\/www\.w3\.org/i,
+  /^https:\/\/openapi\.vercel\.sh\/vercel\.json$/,   // public vercel.json schema
   /https?:\/\/claude\.com\/claude-code/i,
   /noreply@anthropic\.com/,
 ];
