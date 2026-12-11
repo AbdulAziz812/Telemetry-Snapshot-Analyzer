@@ -13,7 +13,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, reduced() ? 0 : ms));
  * AI result (getBrief aborts after 35 s, so it always settles). Resolves with { ai, close } once the
  * AI is done; call close() after the dashboard underneath has been swapped in.
  */
-export async function runPipeline(model, ai, { aiTimeoutMs = 40000 } = {}) {
+export async function runPipeline(model, ai, { aiTimeoutMs = 40000, kicker = 'Processing new snapshot' } = {}) {
   const { clean } = model;
   const q = Object.fromEntries(model.overview.summary.quality.map((x) => [x.key, x.count]));
   const total = model.overview.summary.total;
@@ -34,7 +34,7 @@ export async function runPipeline(model, ai, { aiTimeoutMs = 40000 } = {}) {
     el('div', {}, el('b', {}, s.title), el('small', {}, ''))));
   const panel = el('section', { class: 'pl', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Analysing ${name}`, 'aria-live': 'polite' },
     el('div', { class: 'pl-card' },
-      el('p', { class: 'pl-kicker' }, 'Processing new snapshot'),
+      el('p', { class: 'pl-kicker' }, kicker),
       el('h2', {}, `Analysing ${name}`),
       el('span', { class: 'pl-bar' }, bar),
       el('ol', { class: 'pl-steps' }, items)));

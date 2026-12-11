@@ -11,6 +11,7 @@ import { buildOverview } from './data/overview.js';
 import { renderTopBar, renderAiSummary, renderCards, renderEmpty } from './ui/overview.js';
 import { buildSummary } from './ai/buildSummary.js';
 import { getBrief } from './ai/getBrief.js';
+import { completeBrief } from './ai/readBrief.js';
 import { openLoadDialog, pickJsonFile, toast } from './ui/loadDialog.js';
 import { runPipeline, countUp } from './ui/pipeline.js';
 
@@ -80,24 +81,25 @@ async function loadAi(model, pending) {
 
 /** Imported JSON: show read → clean → analytics → AI agent in an overlay over the current page,
  *  then swap in the whole dashboard at once (AI summary included) and announce what changed. */
-async function renderImported(model) {
-  // Every import asks the n8n workflow again (force skips the browser cache of earlier answers).
-  const brief = getBrief(buildSummary(model), { force: true });
+async function renderImported(model, { force = true, kicker, note } = {}) {
+  // Every import asks the n8n workflow again (force skips the browser cache of earlier answers);
+  // start-up loads may reuse this browser's earlier answer for the same snapshot.
+  const brief = getBrief(buildSummary(model), { force });
   brief.catch(() => {}); // handled in runPipeline
-  const { ai, close } = await runPipeline(model, brief);
+  const { ai, close } = await runPipeline(model, brief, { kicker });
   if (state.model !== model) { close(); return; }
   render(model, { ai });
   await close();
-  announce(model, ai);
+  announce(model, ai, note);
 }
 
 /** Toast + screen-reader message summarising the new dashboard. */
-function announce(model, ai) {
-  const b = ai.status === 'ready' ? ai.result.brief : model.overview.summary.fallback;
+function announce(model, ai, note) {
+  const b = ai.status === 'ready' ? completeBrief(ai.result.brief, model.overview.summary.fallback).brief : model.overview.summary.fallback;
   const name = model.view.facts?.siteName ?? document.querySelector('.ov-site')?.textContent ?? 'Site';
   const n = (k) => b?.[k]?.length ?? 0;
   const parts = [`${n('needs_attention')} to act on`, `${n('do_not_trust')} readings you can't rely on`, `${n('healthy')} running normally`];
-  toast(`${name} updated · ${parts.join(' · ')}${ai.status === 'ready' ? '' : ' (AI unavailable, automatic checks shown)'}`);
+  toast(`${note ?? `${name} updated`} · ${parts.join(' · ')}${ai.status === 'ready' ? '' : ' (AI unavailable, automatic checks shown)'}`);
 }
 
 function renderState(title, message, buttons) {
@@ -111,7 +113,7 @@ function renderState(title, message, buttons) {
 }
 
 /** Validate then render; previous data stays if the new file is rejected. */
-function show(data, meta, { animate = false } = {}) {
+function show(data, meta, { animate = false, ...pipeline } = {}) {
   const check = validateShape(data, state.config.rules);
   if (check.empty) {
     state.model = null;
@@ -122,7 +124,7 @@ function show(data, meta, { animate = false } = {}) {
   }
   if (!check.ok) return check;
   state.model = buildModel(data, state.config, meta);
-  if (animate) renderImported(state.model);
+  if (animate) renderImported(state.model, pipeline);
   else render(state.model);
   return { ok: true };
 }
@@ -136,13 +138,12 @@ function loadFromText(text, source) {
 }
 
 /** The bundled Harbor Ridge snapshot (data/snapshot.json), so a first visit shows a real site, not an empty page. */
-async function showSample(message = 'Showing Harbor Ridge — HR-104 sample snapshot · Use Import to load your own') {
+async function showSample(note = 'Showing the Harbor Ridge — HR-104 sample (use Import to load your own)') {
   try {
     const { data } = await loadSnapshot();
-    const result = show(data, { source: 'Harbor Ridge sample', loadedAt: new Date() });
-    if (!result.ok) return false;
-    toast(message);
-    return true;
+    const result = show(data, { source: 'Harbor Ridge sample', loadedAt: new Date() },
+      { animate: true, force: false, kicker: 'Loading the sample snapshot', note });
+    return result.ok;
   } catch (err) {
     console.error(err);
     return false;
@@ -163,7 +164,8 @@ async function start() {
   }
   const last = readLast();
   if (last?.data) {
-    const result = show(last.data, { source: `${last.source} (saved)`, loadedAt: new Date(last.savedAt) });
+    const result = show(last.data, { source: `${last.source} (saved)`, loadedAt: new Date(last.savedAt) },
+      { animate: true, force: false, kicker: 'Loading your last snapshot', note: 'Your last snapshot is back' });
     if (result.ok) return;
     clearLast(); // saved copy no longer passes the rules
   }

@@ -280,6 +280,8 @@ These stories address the usability bugs found after the first compact pass. The
 | US-16.20 | As a developer, I want the webhook settings from environment variables. | Local server and `scripts/test-webhook.mjs` read `AI_WEBHOOK_URL`, `AI_WEBHOOK_HEADER`, `AI_WEBHOOK_TOKEN` from `.env` or the environment (same names as Vercel); `.env.example` documents them; no secret in the repo. | 1 | M | 5 |
 | US-16.21 | As a reviewer, I want snapshots to test with. | `data/test-snapshots/` holds a healthy and a critical snapshot that import cleanly and change the summary, cards and AI brief. | 1 | S | 5 |
 | US-16.22 | As an operator, I want the AI brief written in plain words. | Prompt rules: no field names or codes, durations as "8h 05m", charging/discharging instead of negative amps, ≤ 1 decimal for %, ≤ 20 words and ≤ 4 items per group. | 1 | S | 5 |
+| US-16.23 | As a reviewer, I want the pipeline animation on every load, not only on import. | The Harbor Ridge sample and a saved snapshot open through the same read → clean → analytics → AI overlay (kicker says which), then the dashboard appears at once with a summary toast; start-up reuses this browser's earlier AI answer, imports always ask n8n. | 2 | S | 5 |
+| US-16.24 | As an operator, I want problems shown even when the AI leaves them out. | If the n8n brief returns an empty "Problems to act on now" or "Readings you can't rely on" while the automatic checks found items, those items are shown there with a note that the AI left the group empty. | 2 | M | 5 |
 
 ### UX bug log
 
@@ -297,6 +299,8 @@ These stories address the usability bugs found after the first compact pass. The
 | BUG-16.10 | Vercel deployment showed a white page (only `public/` was served). | High | Fixed | US-16.8 |
 | BUG-16.11 | Power legend times wrapped onto two lines on narrower screens. | Medium | Fixed | US-16.11 |
 | BUG-16.12 | A first-time reviewer saw an empty page instead of Harbor Ridge. | High | Fixed | US-16.17 |
+| BUG-16.13 | A new snapshot (3 alarms, offline devices) got an AI brief with empty problem groups, so the page said "Nothing to report". | High | Fixed | US-16.24 |
+| BUG-16.14 | The loading animation ran only on import, not on the default or saved snapshot. | Low | Fixed | US-16.23 |
 
 **UX direction:** redesign the surface around priority and decisions: one strong site-status strip, one action/impact block, five compact group panels, and deeper evidence behind progressive disclosure. Do not add more cards to solve this problem.
 
@@ -332,10 +336,10 @@ US-15.1 … US-15.15
 
 **Review demo:** 5-question test passes; field map ticked group by group; excluded fields absent from UI and AI summary.
 
-### Sprint 5 — Redesign, import pipeline and deployment (45 pts)
+### Sprint 5 — Redesign, import pipeline and deployment (49 pts)
 **Goal:** a reviewer opens the deployed link, sees Harbor Ridge at once, reads a plain AI summary, checks every number in the details windows, and can import other snapshots through a visible pipeline.
 
-US-16.1 … US-16.22
+US-16.1 … US-16.24
 
 **Review demo:** open the Vercel link → Harbor Ridge with AI summary → card details (alarm IDs, "Old timestamp") → import a test snapshot → pipeline overlay → new summary; refresh keeps it; clear returns to Harbor Ridge.
 
@@ -369,14 +373,14 @@ US-16.1 … US-16.22
 | Site name stays "Harbor Ridge — HR-104" | US-5.1 |
 | Day 1: load JSON, five groups, alarm list | Sprint 1 |
 | Day 2: analytics panel and data-quality list | Sprint 2 |
-| Day 3: AI brief mentions AC failure, slave SIM, solar-battery, ≥ 2 untrusted values | US-8.7, Sprint 3 |
+| Day 3: AI brief mentions AC failure, slave SIM, solar-battery, ≥ 2 untrusted values | US-8.7, US-16.24, Sprint 3 |
 | Short demo of the numbers against the JSON | US-10.1, US-11.3 |
 | Reviewer sees Harbor Ridge without reading the JSON | US-5.1…5.8, US-10.1, US-16.17 |
 | One-page note: assumptions, formulas, excluded fields | US-11.1 |
 | Single snapshot; say when a trend cannot be computed | US-6.6 |
 | Owner's request: match the reference design's colours and styling | US-14.1, US-14.2, US-14.3, US-14.4 |
 | Owner's field map and "understand without the JSON" | US-15.1 … US-15.15 |
-| Owner's redesign, themes, import pipeline and deployment | US-16.1 … US-16.22 |
+| Owner's redesign, themes, import pipeline and deployment | US-16.1 … US-16.24 |
 
 **Result:** every line of the brief maps to at least one story.
 

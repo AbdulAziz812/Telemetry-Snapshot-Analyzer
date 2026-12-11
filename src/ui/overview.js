@@ -4,6 +4,7 @@
 import { get } from '../data/clean.js';
 import { el } from './dom.js';
 import { icon } from './icons.js';
+import { completeBrief } from '../ai/readBrief.js';
 
 /** Header: site name on the left; data freshness and the Import menu on the right. */
 export function renderTopBar({ clean }, view, actions) {
@@ -141,10 +142,11 @@ function summaryCard(g, items, loading) {
  * When the AI is unavailable the rule-based points (same three groups) are shown instead.
  */
 export function renderAiSummary(summary, ai) {
-  const brief = ai.status === 'ready' ? ai.result.brief : summary.fallback;
+  const { brief, filled } = ai.status === 'ready' ? completeBrief(ai.result.brief, summary.fallback) : { brief: summary.fallback, filled: [] };
   return el('section', { class: `ov-main state-${summary.state}`, id: 'ai-summary', 'aria-label': 'Site summary', 'aria-live': 'polite' },
     el('p', { class: 'ov-kicker' }, el('span', { class: 'ov-dot', 'aria-hidden': 'true' }), summary.stateText,
-      ai.status === 'error' && !ai.preview ? el('span', { class: 'ov-kicker-note' }, ' · AI summary unavailable, showing automatic checks') : null),
+      ai.status === 'error' && !ai.preview ? el('span', { class: 'ov-kicker-note' }, ' · AI summary unavailable, showing automatic checks') : null,
+      filled.length ? el('span', { class: 'ov-kicker-note' }, ` · AI left ${filled.map((k) => GROUPS.find((g) => g.key === k).title.toLowerCase()).join(' and ')} empty; automatic checks shown there`) : null),
     el('h2', {}, summary.headline),
     el('div', { class: 'ov-sum-grid' }, GROUPS.map((g) => summaryCard(g, brief?.[g.key] ?? [], ai.status === 'loading'))),
   );

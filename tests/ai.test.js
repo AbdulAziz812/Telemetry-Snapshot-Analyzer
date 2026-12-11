@@ -70,3 +70,14 @@ test('readBrief accepts the n8n reply in both shapes', () => {
   assert.equal(readBrief([{ output: { healthy: 'x' } }]), null);
   assert.equal(readBrief(null), null);
 });
+
+test('empty AI problem groups are filled from the automatic checks', async () => {
+  const { completeBrief } = await import('../src/ai/readBrief.js');
+  const ai = { healthy: ['Solar fine'], needs_attention: [], do_not_trust: ['Fuel sensor'] };
+  const checks = { healthy: ['x'], needs_attention: ['Generator Running alarm'], do_not_trust: ['y'] };
+  const { brief, filled } = completeBrief(ai, checks);
+  assert.deepEqual(brief.needs_attention, ['Generator Running alarm']);
+  assert.deepEqual(brief.do_not_trust, ['Fuel sensor']);
+  assert.deepEqual(brief.healthy, ['Solar fine']);
+  assert.deepEqual(filled, ['needs_attention']);
+});

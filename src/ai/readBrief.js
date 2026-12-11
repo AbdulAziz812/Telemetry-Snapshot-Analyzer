@@ -12,3 +12,19 @@ export function readBrief(data) {
   const brief = isBrief(item.brief) ? item.brief : isBrief(item.output) ? item.output : null;
   return brief ? { brief, generatedAt: item.generatedAt ?? null } : null;
 }
+
+/**
+ * The AI brief with any empty problem group filled from the automatic checks, so the page never says
+ * "Nothing to report" while the rules found alarms or untrusted readings. `filled` names the groups added.
+ */
+export function completeBrief(aiBrief, checks) {
+  const brief = { ...aiBrief };
+  const filled = [];
+  for (const k of ['needs_attention', 'do_not_trust']) {
+    if (!(brief[k]?.length) && checks?.[k]?.length) {
+      brief[k] = checks[k];
+      filled.push(k);
+    }
+  }
+  return { brief, filled };
+}
