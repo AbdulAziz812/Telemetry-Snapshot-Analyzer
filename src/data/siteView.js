@@ -241,13 +241,23 @@ export function buildSiteView(model) {
   ].filter(Boolean);
   const headlineState = worst(powerCard.state === 'attention' ? 'attention' : 'ok', severe || sourceCode === 'SITEDOWN' ? 'attention' : 'ok', alarms.length || toVerify.length || mainsDown ? 'verify' : 'ok');
 
+  const action = mainsDown
+    ? 'Check mains supply and confirm the power-meter reading.'
+    : fuelCard.state === 'verify'
+      ? 'Check the fuel tank and fuel-sensor reading.'
+      : nodeOffline.length
+        ? `Check the offline monitoring node${nodeOffline.length === 1 ? '' : 's'}: ${nodeOffline.map((k) => SHORT_NODE[k]).join(', ')}.`
+        : alarms.length
+          ? 'Review the active alarms.'
+          : 'No immediate action is indicated.';
+
   // A row marked Verify / Attention raises its card to at least that state.
   for (const c of [powerCard, batteryCard, fuelCard, alarmCard, mainsCard, genCard, solarCard, dcCard, commCard, sensorCard]) {
     c.state = worst(c.state, ...c.rows.map((r) => (r.state === 'verify' || r.state === 'attention' ? r.state : 'ok')));
   }
 
   return {
-    status: { text: headline, details, state: headlineState },
+    status: { text: headline, details, state: headlineState, action },
     toVerify: toVerify.length,
     problems: toVerify,
     headline: [powerCard, batteryCard, fuelCard, alarmCard],

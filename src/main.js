@@ -6,7 +6,7 @@ import { parseAlarms } from './data/alarms.js';
 import { calculate } from './data/calculate.js';
 import { validateShape, parseJsonText } from './data/validate.js';
 import { el } from './ui/dom.js';
-import { renderSidebar, renderHeader } from './ui/header.js';
+import { renderHeader } from './ui/header.js';
 import { renderStatusBanner, renderHeadlineCards, renderDetailCards, fold } from './ui/cards.js';
 import { buildSiteView } from './data/siteView.js';
 import { renderAlarms } from './ui/alarmsTable.js';
@@ -38,7 +38,6 @@ const actions = {
 
 function render(model) {
   root.replaceChildren(
-    renderSidebar(),
     el('main', { class: 'main' },
       renderHeader(model, model.view, actions),
       renderStatusBanner(model.view),
@@ -86,7 +85,6 @@ window.addEventListener('hashchange', openTarget);
 
 function renderState(title, message, buttons) {
   root.replaceChildren(
-    renderSidebar(),
     el('main', { class: 'main' },
       el('div', { class: 'card state' },
         el('h2', {}, title),

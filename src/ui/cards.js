@@ -18,6 +18,7 @@ export function renderStatusBanner(view) {
     el('div', {},
       el('p', { class: 'status-text' }, s.text),
       el('p', { class: 'status-details' }, s.details.join(' · ')),
+      el('p', { class: 'status-action' }, el('strong', {}, 'Next action: '), s.action),
     ),
   );
 }
@@ -43,7 +44,10 @@ export function renderCard(c, { compact = false } = {}) {
     c.nodes ? el('div', { class: 'node-lights', role: 'list', 'aria-label': 'Nodes' }, c.nodes.map((n) =>
       el('span', { class: `node ${!n.known ? 'unknown' : n.online ? 'on' : 'off'}`, role: 'listitem', title: `${n.full}: ${!n.known ? 'no data' : n.online ? 'online' : 'offline'}` },
         el('span', { class: 'dot', 'aria-hidden': 'true' }), n.name))) : null,
-    !compact && c.rows.length ? el('div', { class: 'op-rows' }, c.rows.map(rowNode)) : null,
+    !compact && c.rows.length ? el('details', { class: 'card-details' },
+      el('summary', {}, 'Details', el('span', { class: 'detail-count' }, `${c.rows.length} item${c.rows.length === 1 ? '' : 's'}`)),
+      el('div', { class: 'op-rows' }, c.rows.map(rowNode)),
+    ) : null,
     c.note ? el('p', { class: 'op-note' }, c.note) : null,
   ];
   const attrs = { class: `card op-card state-${c.state}`, id: c.id };

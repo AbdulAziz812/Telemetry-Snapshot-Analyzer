@@ -19,9 +19,9 @@ h1, h2, h3, p { margin: 0; }
 /* ---------- App shell ---------- */
 .app {
   display: grid;
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gap);
-  max-width: 1440px;
+  max-width: 1220px;
   margin: 24px auto;
   padding: 16px;
   background: var(--bg-app);
@@ -329,8 +329,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .state-ok .status-icon { background: var(--tone-ok-bg); color: var(--tone-ok-fg); }
 .state-verify .status-icon { background: var(--tone-warn-bg); color: var(--tone-warn-fg); }
 .state-attention .status-icon { background: var(--tone-bad-bg); color: var(--tone-bad-fg); }
-.status-text { font-size: var(--fs-card-title); font-weight: var(--fw-semibold); color: var(--text-strong); line-height: 1.4; }
+.status-text { font-size: clamp(18px, 2vw, 24px); font-weight: var(--fw-semibold); color: var(--text-strong); line-height: 1.35; }
 .status-details { margin-top: 4px; color: var(--text-muted); font-size: var(--fs-small); }
+.status-action { margin-top: 10px; color: var(--text); font-size: var(--fs-body); line-height: 1.45; }
+.status-action strong { color: var(--text-strong); }
 
 .op-grid { display: grid; gap: var(--gap); }
 .op-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -346,6 +348,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .op-title { flex: 1; font-size: var(--fs-body); font-weight: 500; color: var(--text); }
 .op-answer { font-size: var(--fs-kpi); font-weight: var(--fw-semibold); color: var(--text-strong); letter-spacing: -.02em; line-height: 1.2; margin-top: 6px; }
 .op-meaning { font-size: var(--fs-small); color: var(--text-muted); line-height: 1.45; }
+.card-details { margin-top: 6px; border-top: 1px solid var(--border); }
+.card-details summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 9px 0 2px; color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; }
+.card-details summary::-webkit-details-marker { display: none; }
+.card-details summary::after { content: "▾"; margin-left: 8px; }
+.card-details[open] summary::after { content: "▴"; }
+.detail-count { font-weight: 400; color: var(--text-faint); }
 .op-rows { margin-top: 8px; display: flex; flex-direction: column; }
 .op-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--border); font-size: var(--fs-small); }
 .op-row-label { color: var(--text-muted); flex: none; max-width: 45%; }

@@ -65,8 +65,8 @@ Companion to [BRD.md](BRD.md). Every story traces back to a BRD requirement and 
 | E12 | n8n AI agent | Webhook → AI agent → structured brief, exported to repo | FR-60…67 | 14 |
 | E13 | Repository and version control | Local git, safe ignores, story-linked commits, handover | FR-70…76 | 7 |
 | E14 | Visual design system | Colours and styling match the reference design via one tokens file | FR-80…83 | 6 |
-| E15 | Operator clarity and field alignment | Site understood at a glance without the JSON; fields shown exactly as the field map says | §6, FR-10…18 | 31 |
-| | | | **Total** | **160** |
+| E15 | Operator clarity and field alignment | Site understood at a glance without the JSON; fields shown exactly as the field map says | §6, FR-10…18 | 41 |
+| | | | **Total** | **170** |
 
 ---
 
@@ -243,6 +243,11 @@ Source: owner's field map (5 groups + excluded fields) and review feedback that 
 | US-15.13 | As a reviewer, I want proof it's understandable. | 5-question test without the JSON (what powers the site, what's wrong, how long on battery, which numbers to distrust, what to do) answered from the first screen; result in `docs/qa-checklist.md`. | 2 | M | 4 |
 | US-15.14 | As a reviewer, I want AI and docs aligned with the changes. | AI summary uses the new fields/exclusions; saved brief regenerated (1 credit); analysis note, QA checklist, demo script updated; tests updated and passing. | 2 | M | 4 |
 | US-15.15 | As an operator, I want every section as a clear card. | Page order: status banner → 4 headline cards (Power now, Battery, Fuel, Alarms) → 6 detail cards (Mains, Generator, Solar, DC bus, Comms and nodes, Sensors) → alarms table → AI brief, Data quality, Analytics, raw JSON folded. Every card: question title, big answer, one meaning line, ≤4 supporting rows, state pill (OK / Verify / No data / Attention). No grids of raw cells in the main view. | 3 | M | 4 |
+| US-15.16 | As an operator, I want an at-a-glance summary with the next action. | A prominent summary at the top states current power, main problem, and recommended next action in plain language; it updates from the loaded snapshot. | 3 | M | 4 |
+| US-15.17 | As an operator, I want answers to be visually dominant over details. | Primary answers use readable size and contrast; supporting sentences are secondary; no critical state or action depends on small text. | 2 | M | 4 |
+| US-15.18 | As an operator, I want technical terms translated into plain language. | Node names, rule IDs, and telemetry codes are accompanied by human-readable labels; technical names remain available in Details or tooltips. | 2 | M | 4 |
+| US-15.19 | As a reviewer, I want detailed evidence without overwhelming the first screen. | Formulas, raw fields, rule IDs, and diagnostic explanations are placed in expandable Details sections; the first screen remains concise. | 2 | S | 4 |
+| US-15.20 | As an operator, I want navigation appropriate for a one-page dashboard. | Remove redundant sidebar section links, or reduce them to a compact optional jump menu; the page remains understandable through natural vertical order and headings. | 1 | S | 4 |
 
 ---
 

@@ -22,6 +22,7 @@ const modified = viewOf(read('tests/fixtures/modified-snapshot.json'));
 
 test('status sentence for the sample snapshot', () => {
   assert.equal(sample.status.text, 'Running on solar + battery — mains failed 13h 35m ago (AC Supply Failure).');
+  assert.equal(sample.status.action, 'Check mains supply and confirm the power-meter reading.');
   assert.deepEqual(sample.status.details, ['Generator off', '2 active alarms', '10 issues to verify', 'updated 14:22 · 13 min ago']);
 });
 
