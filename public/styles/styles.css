@@ -592,12 +592,12 @@ dialog.ov-modal:not([open]) { display: none; }
 .ov-donut-c span { font-size: 11.5px; color: var(--text-muted); }
 /* Legend as a small table: dot | name | time | share — one line per row, all centred */
 .ov-legend-col { flex: 1; min-width: 0; flex-direction: column; gap: 0; margin: 0; }
-.ov-legend-col li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 42px; align-items: center; column-gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.ov-legend-col li { display: grid; grid-template-columns: 10px minmax(0, 1fr) max-content max-content; align-items: center; column-gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
 .ov-legend-col li:first-child { border-top: 0; }
 .ov-legend-col i { grid-column: 1; grid-row: 1; }
-.ov-legend-col span { grid-column: 2; grid-row: 1; color: var(--text); }
-.ov-legend-col small { grid-column: 3; grid-row: 1; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.ov-legend-col b { grid-column: 4; grid-row: 1; text-align: right; font-variant-numeric: tabular-nums; }
+.ov-legend-col span { grid-column: 2; grid-row: 1; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-legend-col small { grid-column: 3; grid-row: 1; font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ov-legend-col b { grid-column: 4; grid-row: 1; min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .ov-gauge-svg { display: block; width: 100%; max-width: 190px; height: auto; margin: 0 auto; }
 .ov-gauge .ov-scale { max-width: 230px; margin-left: auto; margin-right: auto; }
@@ -713,3 +713,6 @@ body.pl-lock { overflow: hidden; }
 .sk-btn { padding: 0 16px; }
 .ov-iconbtn.sk-btn2 { width: auto; gap: 8px; padding: 0 14px; grid-auto-flow: column; font: 500 13.5px var(--font); }
 .ov-empty .ov-chart { opacity: .45; filter: grayscale(1); }
+/* Narrow power card: put the donut above its legend so the times never wrap */
+.ov-card-lead { container-type: inline-size; }
+@container (max-width: 330px) { .ov-donut { flex-direction: column; align-items: stretch; gap: 14px; } .ov-donut-g { align-self: center; } }

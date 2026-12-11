@@ -1,6 +1,6 @@
 // Entry point. One-way flow: load → validate → clean (+ rules) → alarms → calculate → render.
 
-import { loadConfig } from './data/load.js';
+import { loadConfig, loadSnapshot } from './data/load.js';
 import { cleanSnapshot } from './data/clean.js';
 import { parseAlarms } from './data/alarms.js';
 import { calculate } from './data/calculate.js';
@@ -40,7 +40,14 @@ const actions = {
   importFile: () => pickJsonFile({ onSubmit: loadFromText }),
   pasteJson: () => openLoadDialog({ onSubmit: loadFromText, mode: 'paste' }),
   loadNew: () => openLoadDialog({ onSubmit: loadFromText }),
-  clearSaved: () => { clearLast(); state.model = null; renderEmpty(root, actions); toast('Saved snapshot cleared'); },
+  clearSaved: async () => {
+    clearLast();
+    state.model = null;
+    if (!(await showSample('Saved snapshot cleared · showing the Harbor Ridge — HR-104 sample'))) {
+      renderEmpty(root, actions);
+      toast('Saved snapshot cleared');
+    }
+  },
   hasSaved: () => readLast() != null,
 };
 
@@ -128,7 +135,21 @@ function loadFromText(text, source) {
   return result;
 }
 
-/** Start-up: show the last saved snapshot, or an empty skeleton dashboard asking for a JSON. */
+/** The bundled Harbor Ridge snapshot (data/snapshot.json), so a first visit shows a real site, not an empty page. */
+async function showSample(message = 'Showing Harbor Ridge — HR-104 sample snapshot · Use Import to load your own') {
+  try {
+    const { data } = await loadSnapshot();
+    const result = show(data, { source: 'Harbor Ridge sample', loadedAt: new Date() });
+    if (!result.ok) return false;
+    toast(message);
+    return true;
+  } catch (err) {
+    console.error(err);
+    return false;
+  }
+}
+
+/** Start-up: the last saved snapshot, else the Harbor Ridge sample, else the empty preview asking for a JSON. */
 async function start() {
   renderEmpty(root, null); // skeleton while the rules load
   try {
@@ -146,6 +167,7 @@ async function start() {
     if (result.ok) return;
     clearLast(); // saved copy no longer passes the rules
   }
+  if (await showSample()) return;
   renderEmpty(root, actions);
 }
 

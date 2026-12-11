@@ -90,7 +90,7 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | US-2.1 | As an operator, I want the dashboard to load the latest snapshot automatically so I see the site on open. | On open, `snapshot.json` is fetched like an API call and rendered with no user action. | 2 | M | 1 |
 | US-2.2 | As a reviewer, I want a "Load new JSON" button so I can test other snapshots. | Upload or paste a JSON → whole pipeline re-runs → all sections, analytics, quality list and AI brief update. | 3 | M | 2 |
 | US-2.3 | As a reviewer, I want invalid input rejected clearly so the page never breaks. | Bad JSON or wrong shape → message "Invalid file. Expected telemetry format."; previous data stays. | 2 | M | 2 |
-| US-2.4 | As a reviewer, I want to reset to the sample snapshot. | "Reset to sample" reloads `snapshot.json`. | 1 | S | 2 |
+| US-2.4 | As a reviewer, I want to reset to the sample snapshot. | "Clear saved snapshot" (Import menu) reloads `snapshot.json` (see US-16.17). | 1 | S | 2 |
 | US-2.5 | As an operator, I want a clear empty state when no data exists. | No data → "No telemetry data received" + Retry; no 0s or stale values shown. | 1 | M | 2 |
 | US-2.6 | As a reviewer, I want to see which file is loaded and when. | Header shows source name and load time. | 1 | C | 2 |
 
@@ -265,6 +265,21 @@ These stories address the usability bugs found after the first compact pass. The
 | US-16.5 | As an operator, I want each fact shown once. | Remove duplicated alarm summary/table content and repeated status explanations; each group has one canonical place for its information. | 2 | M | 5 |
 | US-16.6 | As an operator, I want the same hierarchy on desktop and mobile. | At 1440px, 1024px, 768px, and 375px, the order, priority, and action remain clear with no oversized empty cards or horizontal scrolling. | 2 | M | 5 |
 | US-16.7 | As a reviewer, I want UX bugs recorded and prevented from returning. | Add a bug-focused QA checklist covering first-viewport comprehension, duplicated information, density, copy clarity, keyboard focus, and responsive layouts. | 2 | S | 5 |
+| US-16.8 | As a reviewer, I want the dashboard deployed on Vercel. | `vercel.json` serves the repo root with no build step; `api/brief.js` forwards to n8n; the deployed page renders (no white page) and `/.env`, `config/local.json` return 404. | 2 | M | 5 |
+| US-16.9 | As an operator, I want a short AI summary at the top in three groups. | "Problems to act on now", "Readings you can't rely on", "Running normally"; at most 4 items each, "View all" opens the rest; a critical alarm leads the headline. | 3 | M | 5 |
+| US-16.10 | As an operator, I want five cards with plain, meaningful titles. | Titles say what the card answers ("Where today's power came from", "How much load solar covers", "Battery health right now", "Fuel left in the tank", "Alarms and offline devices"); one explanation line and a status word per card; no raw field names or codes. | 3 | M | 5 |
+| US-16.11 | As an operator, I want charts that read at a glance. | Donut for the power mix, arc gauge for battery and fuel, bars for solar; legend rows aligned on one line at every width; fuel gauge hidden when the fuel reading is untrusted. | 3 | S | 5 |
+| US-16.12 | As an operator, I want a details window per card with problems first. | Arrow button opens details: "Needs a look" (tag + reason) before "Readings"; lists show only slots that report a value; tags are plain words (Looks wrong, Sensor offline, Impossible value). | 2 | M | 5 |
+| US-16.13 | As a user, I want light and dark themes. | White + orange and black + orange themes from tokens only; toggle in the top bar; choice kept across visits and applied before first paint. | 2 | S | 5 |
+| US-16.14 | As a reviewer, I want to see each import go through the pipeline. | Import or paste shows an overlay over the page: read → clean with DQ rules (rules checked / triggered) → analytics → AI agent; the dashboard then appears at once with an announcement of the counts. | 3 | S | 5 |
+| US-16.15 | As a reviewer, I want every import to ask the AI again. | Import/paste skips the browser cache and calls the n8n workflow; the server logs whether n8n answered with a usable brief; both reply shapes (`{brief}`, `[{output}]`) are accepted. | 2 | M | 5 |
+| US-16.16 | As a reviewer, I want my last import kept after a refresh. | The last valid JSON is saved in localStorage and shown on reload; "Clear saved snapshot" in the Import menu removes it. | 2 | S | 5 |
+| US-16.17 | As a reviewer, I want to see Harbor Ridge on first open. | With nothing saved (first visit or after clearing), `data/snapshot.json` loads automatically with a note "Showing Harbor Ridge — HR-104 sample snapshot · Use Import to load your own"; the empty import preview shows only if that file cannot load. | 2 | M | 5 |
+| US-16.18 | As an operator, I want every alarm field visible. | The Alarms details window has an "Active alarms" section: name, severity, start and duration on the row; ID, type and status under the name (all 7 parsed fields, US-4.1). | 1 | M | 5 |
+| US-16.19 | As an operator, I want a clock that was never set called out by name. | A timestamp flagged by DQ-06 (e.g. power meter clock in 1970) is tagged "Old timestamp" with the reason, shown first in "Needs a look", even when an offline node also flags it. | 1 | M | 5 |
+| US-16.20 | As a developer, I want the webhook settings from environment variables. | Local server and `scripts/test-webhook.mjs` read `AI_WEBHOOK_URL`, `AI_WEBHOOK_HEADER`, `AI_WEBHOOK_TOKEN` from `.env` or the environment (same names as Vercel); `.env.example` documents them; no secret in the repo. | 1 | M | 5 |
+| US-16.21 | As a reviewer, I want snapshots to test with. | `data/test-snapshots/` holds a healthy and a critical snapshot that import cleanly and change the summary, cards and AI brief. | 1 | S | 5 |
+| US-16.22 | As an operator, I want the AI brief written in plain words. | Prompt rules: no field names or codes, durations as "8h 05m", charging/discharging instead of negative amps, ≤ 1 decimal for %, ≤ 20 words and ≤ 4 items per group. | 1 | S | 5 |
 
 ### UX bug log
 
@@ -277,6 +292,11 @@ These stories address the usability bugs found after the first compact pass. The
 | BUG-16.5 | Alarm information appears both as a summary card and as a full table. | Medium | Fixed in Option A | US-16.5 |
 | BUG-16.6 | Healthy cards visually compete with active alarms and Verify states. | High | In progress | US-16.3 |
 | BUG-16.7 | The current layout has not been proven at all required desktop and mobile widths. | Medium | Open | US-16.6, US-16.7 |
+| BUG-16.8 | Import dropdown opened behind the sections below it. | Medium | Fixed | US-16.13 |
+| BUG-16.9 | Importing a JSON did not call n8n (a cached answer was reused). | High | Fixed | US-16.15 |
+| BUG-16.10 | Vercel deployment showed a white page (only `public/` was served). | High | Fixed | US-16.8 |
+| BUG-16.11 | Power legend times wrapped onto two lines on narrower screens. | Medium | Fixed | US-16.11 |
+| BUG-16.12 | A first-time reviewer saw an empty page instead of Harbor Ridge. | High | Fixed | US-16.17 |
 
 **UX direction:** redesign the surface around priority and decisions: one strong site-status strip, one action/impact block, five compact group panels, and deeper evidence behind progressive disclosure. Do not add more cards to solve this problem.
 
@@ -312,6 +332,13 @@ US-15.1 … US-15.15
 
 **Review demo:** 5-question test passes; field map ticked group by group; excluded fields absent from UI and AI summary.
 
+### Sprint 5 — Redesign, import pipeline and deployment (45 pts)
+**Goal:** a reviewer opens the deployed link, sees Harbor Ridge at once, reads a plain AI summary, checks every number in the details windows, and can import other snapshots through a visible pipeline.
+
+US-16.1 … US-16.22
+
+**Review demo:** open the Vercel link → Harbor Ridge with AI summary → card details (alarm IDs, "Old timestamp") → import a test snapshot → pipeline overlay → new summary; refresh keeps it; clear returns to Harbor Ridge.
+
 ---
 
 ## 8. Traceability — brief → stories
@@ -325,7 +352,7 @@ US-15.1 … US-15.15
 | Battery runtime today | US-6.2 |
 | Fuel volume versus tank capacity | US-6.3 |
 | Solar strings communicating versus installed | US-6.4 |
-| Data-quality list (impossible values, `--`, `N/A`, stale meter time) | US-3.2, US-3.5, US-3.6, US-7.1 |
+| Data-quality list (impossible values, `--`, `N/A`, stale meter time) | US-3.2, US-3.5, US-3.6, US-7.1, US-16.12, US-16.19 |
 | Send cleaned snapshot to an LLM or n8n agent | US-8.1, US-12.2, US-12.3, US-12.6 |
 | Brief: healthy, needs attention, values not to trust | US-8.4, US-12.4 |
 | Keep the prompt in the repo | US-8.2, US-12.3, US-13.4 |
@@ -334,7 +361,7 @@ US-15.1 … US-15.15
 | Treat the file as the API response; live feed same shape | US-2.1, US-2.2, US-2.3 |
 | Do not hardcode conclusions that ignore the JSON | US-3.1, US-8.2, US-10.2 |
 | Strip presentation junk / HTML / empty markup | US-3.9, US-4.2 |
-| Parse alarms: id, type, start, duration, severity, threshold, status | US-4.1, US-4.3 |
+| Parse alarms: id, type, start, duration, severity, threshold, status | US-4.1, US-4.3, US-16.18 |
 | Flag bad measurements instead of charting them | US-3.5, US-3.7, US-5.7, US-6.7 |
 | Fuel temp −33.3 °C, tenant kW ≈ −9807, meter 1970, battery cells 0, BAM offline | US-3.5, US-3.6, US-3.7, US-7.1, US-10.1 |
 | `power_sources` only as code legend | US-3.10 |
@@ -344,11 +371,12 @@ US-15.1 … US-15.15
 | Day 2: analytics panel and data-quality list | Sprint 2 |
 | Day 3: AI brief mentions AC failure, slave SIM, solar-battery, ≥ 2 untrusted values | US-8.7, Sprint 3 |
 | Short demo of the numbers against the JSON | US-10.1, US-11.3 |
-| Reviewer sees Harbor Ridge without reading the JSON | US-5.1…5.8, US-10.1 |
+| Reviewer sees Harbor Ridge without reading the JSON | US-5.1…5.8, US-10.1, US-16.17 |
 | One-page note: assumptions, formulas, excluded fields | US-11.1 |
 | Single snapshot; say when a trend cannot be computed | US-6.6 |
 | Owner's request: match the reference design's colours and styling | US-14.1, US-14.2, US-14.3, US-14.4 |
 | Owner's field map and "understand without the JSON" | US-15.1 … US-15.15 |
+| Owner's redesign, themes, import pipeline and deployment | US-16.1 … US-16.22 |
 
 **Result:** every line of the brief maps to at least one story.
 

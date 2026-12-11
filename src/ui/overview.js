@@ -45,7 +45,7 @@ function importMenu(actions) {
   const buttons = [
     item('upload', 'Import file', 'Choose a .json file from your computer', actions.importFile),
     item('code', 'Paste JSON', 'Paste a telemetry snapshot', actions.pasteJson),
-    actions.hasSaved?.() ? item('close', 'Clear saved snapshot', 'Start again with an empty dashboard', actions.clearSaved) : null,
+    actions.hasSaved?.() ? item('close', 'Clear saved snapshot', 'Go back to the Harbor Ridge sample', actions.clearSaved) : null,
   ].filter(Boolean);
   const menu = el('div', { class: 'ov-menu', role: 'menu', id: 'import-menu', 'aria-labelledby': 'import-btn' }, buttons);
   const btn = el('button', { class: 'ov-btn', id: 'import-btn', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'import-menu' },
@@ -269,9 +269,15 @@ function rowsNode(rows) {
 
 /** Details: flagged readings first (with why), then the normal readings. */
 function openDetails(c) {
-  const flagged = c.details.filter((r) => r.tag && r.tag.tone !== 'none');
-  const normal = c.details.filter((r) => !flagged.includes(r));
-  openModal(c.label, flagged.length ? `${flagged.length} of ${c.details.length} readings need a look.` : `All ${c.details.length} readings look normal.`, [
+  const alarms = c.details.filter((r) => r.alarm);
+  const flagged = c.details.filter((r) => !r.alarm && r.tag && r.tag.tone !== 'none');
+  const normal = c.details.filter((r) => !r.alarm && !flagged.includes(r));
+  const needLook = flagged.length + alarms.filter((r) => r.tag).length;
+  openModal(c.label, needLook ? `${needLook} of ${c.details.length} readings need a look.` : `All ${c.details.length} readings look normal.`, [
+    alarms.length ? el('section', { class: 'ov-dsec' }, el('h3', {}, 'Active alarms'),
+      el('dl', { class: 'ov-rows' }, alarms.map((r) => el('div', { class: 'ov-flag' },
+        el('dt', {}, r.label, r.sub ? el('small', {}, r.sub) : null),
+        el('dd', {}, el('span', {}, r.value), tagNode(r.tag)))))) : null,
     flagged.length ? el('section', { class: 'ov-dsec' }, el('h3', {}, 'Needs a look'),
       el('dl', { class: 'ov-rows' }, flagged.map((r) => el('div', { class: 'ov-flag' },
         el('dt', {}, r.label, r.reason ? el('small', {}, r.reason) : null),

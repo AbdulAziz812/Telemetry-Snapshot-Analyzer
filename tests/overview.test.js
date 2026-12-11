@@ -92,3 +92,17 @@ test('text helpers', () => {
   assert.equal(longDuration(60), '1 minute');
   assert.equal(joinAnd(['a', 'b', 'c']), 'a, b and c');
 });
+
+test('alarm details carry all seven parsed fields (US-16.18)', () => {
+  const rows = card(sample, 'alarms').details.filter((r) => r.alarm);
+  assert.equal(rows.length, 2);
+  const ac = rows.find((r) => r.label === 'AC Supply Failure');
+  assert.match(ac.value, /^Minor · since .+ · 13h 35m$/);
+  assert.match(ac.sub, /^ID \S+ · Type \S+ · Status .+$/);
+});
+
+test('power meter clock from 1970 is tagged "Old timestamp" (US-16.19)', () => {
+  const row = card(sample, 'power').details.find((r) => r.label === 'Power meter clock');
+  assert.equal(row.tag.text, 'Old timestamp');
+  assert.match(row.reason, /1970; the clock was never set/);
+});

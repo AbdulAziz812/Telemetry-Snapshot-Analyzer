@@ -141,7 +141,7 @@ export function buildOverview(view, clean, labels) {
 
   // A row: label, value text, and a tag taken from the cleaning result of `path`.
   // Tags say why a reading is flagged, in plain words.
-  const TAG = { suspicious: { text: 'Looks wrong', tone: 'check' }, untrusted: { text: 'Sensor offline', tone: 'untr' }, invalid: { text: 'Impossible value', tone: 'untr' } };
+  const TAG = { suspicious: { text: 'Looks wrong', tone: 'check' }, untrusted: { text: 'Sensor offline', tone: 'untr' }, invalid: { text: 'Impossible value', tone: 'untr' }, stale: { text: 'Old timestamp', tone: 'check' } };
   const row = (label, value, path, extra = {}) => {
     const st = path ? g(path).status : 'ok';
     if (value == null || st === 'missing') return { label, value: 'No data', tag: { text: 'No data', tone: 'none' }, ...extra };
@@ -331,13 +331,19 @@ export function buildOverview(view, clean, labels) {
     // A list with some empty slots is still usable: tag it by its worst reported value, not by the gaps.
     const tagFrom = present.length && present.length < vs.length
       ? present.reduce((a, b) => ((RANK[b.status] ?? 0) > (RANK[a.status] ?? 0) ? b : a)) : worstV;
+    // A clock that was never set (DQ-06) is named as an old timestamp, even when an offline node also flags it.
+    const stale = tagFrom.flags?.find((f) => f.status === 'stale');
+    if (stale && tagFrom.status !== 'missing') {
+      const also = tagFrom.status !== 'stale' && tagFrom.reason ? `. ${tagFrom.reason}` : '';
+      return { label: label ?? PLAIN[path] ?? vs[0].label ?? path, value: override ?? value, tag: TAG.stale, reason: `${stale.reason}${also}` };
+    }
     return { label: label ?? PLAIN[path] ?? vs[0].label ?? path, value: override ?? value, tag: STATUS_TAG[tagFrom.status] ?? null, reason: tagFrom.reason ?? null };
   };
   const fieldsOf = (paths) => paths.map((p) => (Array.isArray(p) ? field(...p) : field(p))).filter(Boolean);
 
   power.details = fieldsOf([
     ['power_source', 'Running on now', x.sourceText], 'power_unavailability', 'no_outages', ['mp_runtime_today', 'Mains supply today'], 'genset_state', 'gen_runtime_today', 'gen_runtime_today_per',
-    'node_pmm_status', 'main_voltage_phase', 'main_current_phase', 'cp_frequency_pm', 'meter_update_time_formated', 'node_ats_status',
+    'meter_update_time_formated', 'node_pmm_status', 'main_voltage_phase', 'main_current_phase', 'cp_frequency_pm', 'node_ats_status',
   ]);
   battery.details = fieldsOf([
     'battery_bank_voltage', 'bb_threshold', ['rectifier_battery_i', 'Battery current', x.battI != null ? `${dir ?? 'Idle'} at ${fmt(Math.abs(x.battI))} A` : null], ['batt_runtime_today', 'On battery today'], 'temperature_battery', 'node_bam_status',
@@ -354,7 +360,14 @@ export function buildOverview(view, clean, labels) {
     ['last_refill_time', 'Last refill date'], 'last_refill_amount', ['last_theft_time', 'Last theft date'], 'last_theft_amount', 'total_theft',
   ]);
   alarmsCard.details = [
-    ...alarms.map((a) => ({ label: a.threshold ?? 'Unnamed alarm', value: `${a.severity ?? 'Alarm'} · since ${a.start ?? '—'} · ${a.duration ?? 'active'}`, tag: a.severityTone === 'bad' ? { text: 'Critical', tone: 'check' } : null })),
+    // Every parsed alarm field is shown: name, severity, start and duration on the row; id, type and status under the name.
+    ...alarms.map((a) => ({
+      alarm: true,
+      label: a.threshold ?? 'Unnamed alarm',
+      sub: [a.id && `ID ${a.id}`, a.type && `Type ${a.type}`, a.status && `Status ${a.status}`].filter(Boolean).join(' · ') || null,
+      value: `${a.severity ?? 'Alarm'} · since ${a.start ?? '—'} · ${a.duration ?? 'active'}`,
+      tag: a.severityTone === 'bad' ? { text: 'Critical', tone: 'check' } : null,
+    })),
     ...fieldsOf([['comm_status', 'Data link', /ONLINE/i.test(g('comm_status').value ?? '') ? (n('data_miss_status') ? 'Online, but data is missing' : 'Online') : undefined], 'data_miss_status',
       'node_gtw_status', 'node_ats_status', 'node_pmm_status', 'node_ful_status', 'node_bim_status', 'node_bam_status', 'snmp_status',
       'door1_status', 'door_db_status', 'fuel_enclosure', 'e_fence_alarm', 'atw_vibration_1', 'atw_vibration_2', 'smoke', 'water']),
