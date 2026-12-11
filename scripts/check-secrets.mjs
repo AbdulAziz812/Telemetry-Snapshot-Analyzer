@@ -18,6 +18,8 @@ const ALLOW = [
   /^https:\/\/github\.com\/$/,   // README handover placeholder (github.com/<you>/<repo>)
   /https?:\/\/www\.w3\.org/i,
   /^https:\/\/openapi\.vercel\.sh\/vercel\.json$/,   // public vercel.json schema
+  /^https:\/\/telemetry-snapshot-analyzer\.vercel\.app\//,   // this project's own live site (docs only)
+  /^https:\/\/github\.com\/AbdulAziz812\/Telemetry-Snapshot-Analyzer/,   // this project's own repository (docs only)
   /https?:\/\/claude\.com\/claude-code/i,
   /noreply@anthropic\.com/,
 ];

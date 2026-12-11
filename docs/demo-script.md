@@ -1,23 +1,19 @@
 # Demo script (about 5 minutes)
 
-**Setup:** run `npm start` and open the local dashboard.
+**Setup:** open `https://telemetry-snapshot-analyzer.vercel.app/` (or run `npm start` and open the local dashboard). If the page opens on another site, choose Import → Clear saved snapshot to return to Harbor Ridge.
 
-1. **Read the top of the page (30 s).** The banner says it in one sentence: "Running on solar + battery — mains failed 13h 35m ago (AC Supply Failure)." Under it: generator off · 2 active alarms · 10 issues to verify · updated 14:22, 13 min ago.
-2. **Headline cards (45 s).** Each card asks a question and answers it:
-   - What powers the site? **Solar + battery**, mains is down.
-   - Is the battery holding? **Discharging**, −2.1 A, 6h 13m on battery today.
-   - How much fuel is left? **0 / 558 L**, marked Verify: the sensor's raw value (20) disagrees.
-   - Any active alarms? **2 active**: AC Supply Failure and Slave SIM Active.
-3. **Detail cards (60 s).**
-   - Mains is **Down**, which agrees with the alarm. It shows "mains never came" and 8h 05m without mains over 14 outages. The meter is stale (clock reads 1970).
-   - Generator is **Off**, and its 0 readings are explained.
-   - Solar is producing 1.09 kW, with 3 of 3 strings communicating.
-   - The DC bus is 49.51 V, 3.5 V above the 46 V limit. The rectifier's 0 A is expected because there is no AC input. Tenant 5 draws 22 A.
-   - Comms shows 5 of 7 nodes online, with PMM and BAM offline.
-   - Sensors: e-fence and vibration 2 read 1, and their meaning is undocumented.
-4. **Alarms table (15 s).** Two rows with all 7 columns.
-5. **Open "Data quality" (45 s).** It lists 10 issues to verify, then every flagged value with its reason and rule: −33.3 °C, −9807 kW, the 1970 meter clock, 16 battery cells at 0 V, everything behind the offline PMM and BAM, and `--` / `N/A` as No data.
-6. **Open "AI operator brief" (45 s).** Three lists. The coverage check confirms it names both alarms, the power source and at least 2 untrusted values. The label says "Cached for this snapshot", so the reload cost no credit.
-7. **Open "Data analytics" (30 s).** Generator share = 6720 ÷ 29100 = 23.09%, which matches the reported value. Battery runtime = 22380 s = 6h 13m. Open "View raw JSON" to compare.
-8. **Not hardcoded (30 s).** Click **Load new JSON** and paste `tests/fixtures/modified-snapshot.json`. The banner now says "Running on generator — mains is down". The Generator card shows Verify because the source says generator but the generator reports off. Fuel shows 300 / 558 L, and the AI brief regenerates for the new data. Then click **Reset to sample**.
-9. **Close (15 s).** The rules live in `config/rules.json` and the prompt in `prompts/operator-brief.txt`. The token never reaches the browser. `npm test` (37) and `npm run check:secrets` both pass.
+1. **Opening (30 s).** The pipeline overlay runs: reading the snapshot → cleaning with the 16 data rules → calculating analytics → AI agent writing the summary. Then the whole dashboard appears at once, with a toast that counts what needs action.
+2. **Summary (45 s).** The headline says "Mains power has been down for 13 hours 35 minutes." Three groups follow:
+   - *Problems to act on now*: AC Supply Failure (Minor, 13h 35m), Slave SIM Active (Event, 14h 20m), fuel reading 0 L although the generator ran 1h 52m, power meter and battery monitor offline.
+   - *Readings you can't rely on*: tenant power −9807 kW, fuel temperature −33.3 °C, 16 battery cells at 0 V, everything behind the offline power meter.
+   - *Running normally*: solar and battery carry the site, 1.09 kW from 3 of 3 strings.
+3. **Cards (60 s).**
+   - *Where today's power came from*: 77% battery (6h 13m), 23% generator (1h 52m), mains 0%.
+   - *How much load solar covers*: ~84% (22 A of 26.2 A), marked as an estimate.
+   - *Battery health right now*: 49.51 V against the 46 V cut-off, discharging at 2.11 A.
+   - *Fuel left in the tank*: Unknown; the reading is not trusted, so no gauge is drawn.
+   - *Alarms and offline devices*: 2 alarms; 5 of 7 devices online.
+4. **Check the numbers (60 s).** Open the arrow on the power card: "Needs a look" lists the power meter clock (01 January 1970, *Old timestamp*) and the offline meter readings, each with its reason. Open the alarms card: "Active alarms" shows every alarm field (ID, type, status, severity, start, duration). Compare with `data/snapshot.json`.
+5. **Not hardcoded (60 s).** Import → Import file → `data/test-snapshots/desert-ridge-critical.json` (or Paste JSON). The overlay runs again and calls n8n fresh; the title, cards and summary change to the new site. Refresh the page: the imported site stays. Import → Clear saved snapshot returns to Harbor Ridge.
+6. **AI safeguards (30 s).** Every AI answer must name every alarm and at least 2 untrusted readings; otherwise it is asked once more, and it is never cached. If n8n is down, the overlay stops after at most 40 s and the automatic checks are shown with a note.
+7. **Close (15 s).** Rules live in `config/rules.json`, the prompt in `prompts/operator-brief.txt`. The webhook token stays in environment variables and never reaches the browser. Toggle the light/dark theme. `npm test` (50) and `npm run check:secrets` both pass.

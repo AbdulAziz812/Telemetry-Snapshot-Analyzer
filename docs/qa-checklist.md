@@ -2,6 +2,20 @@
 
 ## US-10.1 — Every number on screen against the JSON
 
+Since the redesign (E16) the values below sit in the five cards and their details windows rather than a banner and group panels. The current card values are checked here first:
+
+| Card / window | Shown | Source field(s) | JSON value | ✓ |
+|---|---|---|---|---|
+| Power mix | Battery 77% · 6h 13m, Generator 23% · 1h 52m, Mains 0% | `power_sources_used` | 22380, 6720, 0 of 29100 s | ✓ |
+| Solar share | ~84% of load from solar | `rectifier_solar_current` ÷ `rectifier_load_i` | 22.034 ÷ 26.223 | ✓ |
+| Battery | 49.51 V against the 46 V cut-off; discharging at 2.11 A | `battery_bank_voltage`, `bb_threshold`, `rectifier_battery_i` | 49.51, 46, −2.108 | ✓ |
+| Fuel | Unknown (no trusted level); no gauge | `fuel_stats.volume` + DQ-10 | 0 L after a 1h 52m generator run | ✓ |
+| Alarms details | AC Supply Failure: ID 89832652 · Type RIM · Status Needs Attention · Minor · since 09 Dec 2026, 00:40 · 13h 35m | `alarms[0]` | all 7 fields | ✓ |
+| Power details | Power meter clock 01 January 1970 \| 05:00 AM — Old timestamp | `meter_update_time_formated` (DQ-06) | 1970 | ✓ |
+| Devices | 5 of 7 online; PMM, BAM offline | `node_*_status`, `snmp_status` | 0 for PMM, BAM | ✓ |
+
+Earlier layout (Sprints 1–4):
+
 | On screen | Shown | Source field(s) | JSON value | ✓ |
 |---|---|---|---|---|
 | Title | Harbor Ridge — HR-104 | `site_name`, `site_code` | "Harbor Ridge", "HR-104" | ✓ |
@@ -35,20 +49,22 @@ The numbers in the KPI and analytics rows are also checked automatically in `tes
 
 | Case | How | Result |
 |---|---|---|
-| Different site, more alarms, new severity, HTML in text, image URL | Load new JSON in the browser | Title "Blue Lake — BL-220"; 4 alarm rows; "Smoke detected" with tags stripped; "Mystery" severity shown neutral; image URL dropped and listed | 
+| Different site, more alarms, new severity, HTML in text, image URL | Import → Paste JSON | Title "Blue Lake — BL-220"; 4 alarm rows; "Smoke detected" with tags stripped; "Mystery" severity shown neutral; image URL dropped and listed | 
 | Fuel fixed (24 °C, 300 L) | Same | Fuel 54%, no fuel flags |
 | Missing field | `tests`: `dc_voltage` deleted | Shown as "No data" |
 | All-good values | `tests`: nodes online, valid temperatures and cells | 0 invalid values |
 | Zero alarms | `tests`: `parseAlarms([])` | "No active alarms" |
-| Wrong shape / broken JSON / `{}` | Load new JSON | Rejected with a message (old data stays) / empty state |
-| Each DQ rule on and off, operator view, AI summary | `npm test` | 37 tests pass |
-| Live AI on changed data | `tests/fixtures/modified-snapshot.json` via `test-webhook.mjs` and Load new JSON | Brief names High Temperature, Door Open and Generator; coverage passes (US-12.8) |
+| Wrong shape / broken JSON / `{}` | Import → Paste JSON | Rejected with a message (old data stays) / empty state |
+| Each DQ rule on and off, overview cards and details, AI summary, coverage, retry | `npm test` | 50 tests pass |
+| Live AI on changed data | `tests/fixtures/modified-snapshot.json` via `test-webhook.mjs` and Import | Brief names High Temperature, Door Open and Generator; coverage passes (US-12.8) |
+| Live AI on a brand-new snapshot (12 Dec 2026) | Pine Valley — PV-207 pasted on the Vercel site | HTTP 200; brief names Generator Running, Battery Low Voltage, Door Open and 4 untrusted readings; coverage passes (US-16.25) |
+| AI answer that misses alarms | `tests/ai.test.js` (mocked n8n) | Retried once; never cached; empty groups filled from the automatic checks |
 
 ## US-10.3 — Browsers
 
 | Browser | Result |
 |---|---|
-| Chromium (desktop app browser pane): 1440 px, 800 px and 375 px mobile | ✓ no console errors, no sideways scrolling |
+| Chromium (desktop app browser pane): 1440 px, 1180 px, 800 px and 375 px mobile, light and dark | ✓ no console errors, no sideways scrolling |
 | Chrome / Edge | Same Chromium engine, expected identical; open the local dashboard to confirm |
 | Firefox | Not tested yet; the code uses only standard APIs (`fetch`, `<dialog>`, `crypto.subtle`, CSS grid) |
 
