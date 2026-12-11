@@ -1,5 +1,13 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": ".",
   "rewrites": [
     { "source": "/", "destination": "/public/index.html" }
-  ]
+  ],
+  "functions": {
+    "api/brief.js": { "includeFiles": "prompts/**" }
+  }
 }

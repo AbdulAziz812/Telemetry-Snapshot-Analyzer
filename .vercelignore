@@ -5,3 +5,7 @@ telemetry-dashboard/
 preview/
 node_modules/
 .git/
+tests/
+docs/
+prototypes/
+scripts/
