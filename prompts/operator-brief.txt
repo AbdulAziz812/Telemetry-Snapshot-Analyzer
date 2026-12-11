@@ -29,6 +29,8 @@ RULES
 - Write durations as hours and minutes ("8h 05m"), never as "8:05". Write battery current as "discharging at 2.11 A" or "charging at 2.11 A", never as a negative number. Write percentages with at most one decimal.
 - Put normal operation in healthy, even when it involves backup power (for example how long the generator or battery ran today). needs_attention is only for alarms, faults, contradictions and risks.
 - Keep each item to one short sentence (at most 20 words). Put at most 4 items in each list, most important first.
+- needs_attention must never be empty when the summary lists active alarms: name every alarm there.
+- do_not_trust must never be empty when the summary lists readings that are not ok: name the most important ones there.
 - If a list has nothing to report, return an empty list.
 
 OUTPUT

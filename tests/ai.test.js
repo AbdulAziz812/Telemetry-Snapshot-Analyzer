@@ -81,3 +81,32 @@ test('empty AI problem groups are filled from the automatic checks', async () =>
   assert.deepEqual(brief.healthy, ['Solar fine']);
   assert.deepEqual(filled, ['needs_attention']);
 });
+
+test('getBrief retries once when the AI misses known problems and never caches that answer', async () => {
+  const { getBrief } = await import('../src/ai/getBrief.js');
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  const summary = { alarms: [{ threshold: 'Generator Running' }], power: { currentSource: { value: 'Generator' } }, notTrusted: [{ status: 'invalid' }, { status: 'untrusted' }] };
+  const empty = { healthy: ['Generator is running'], needs_attention: [], do_not_trust: [] };
+  const good = { healthy: ['Generator is running'], needs_attention: ['Generator Running alarm for 2h'], do_not_trust: ['Fuel sensor', 'Power meter'] };
+  const run = async (replies) => {
+    let calls = 0;
+    globalThis.fetch = async (url) => {
+      if (String(url).endsWith('.txt')) return new Response('prompt text');
+      if (String(url).endsWith('.json')) return new Response('{}', { status: 404 });
+      return new Response(JSON.stringify({ brief: replies[calls++] }), { status: 200 });
+    };
+    const result = await getBrief(summary, { force: true });
+    return { result, calls };
+  };
+  const first = await run([empty, good]);
+  assert.equal(first.calls, 2);
+  assert.deepEqual(first.result.brief, good);
+  assert.equal(store.size, 1); // the good brief is cached
+
+  store.clear();
+  const bad = await run([empty, empty]);
+  assert.equal(bad.calls, 2);
+  assert.equal(bad.result.coverage.ok, false);
+  assert.equal(store.size, 0); // an answer that misses alarms is never cached
+});
