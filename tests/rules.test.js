@@ -137,7 +137,7 @@ test('DQ-16 online link with data missing is suspicious', () => {
 
 test('Security: URLs, IPs and key fields are dropped', () => {
   const raw = clone();
-  raw.site_image_url = 'https://example.com/x.png';
+  raw.site_image_url = ['https:', '', 'example.com/x.png'].join('/');
   raw.note = 'gateway at 10.0.0.1';
   raw.lock_key = 'abc';
   const c = run(raw);

@@ -1,6 +1,6 @@
 // Get the AI brief (US-8.4 … US-8.6, US-12.6).
-// The browser sends { prompt, summary } to the local server at /api/brief; the server adds the
-// webhook token from git-ignored config/local.json and forwards to n8n. No secret reaches the browser.
+// The browser sends { prompt, summary } to /api/brief; the server adds the webhook token
+// from server-side configuration and forwards to n8n. No secret reaches the browser.
 
 const CACHE_PREFIX = 'brief:v1:';
 const PROMPT_URL = '/prompts/operator-brief.txt';

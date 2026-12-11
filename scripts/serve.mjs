@@ -1,4 +1,4 @@
-// Minimal local server: `npm start` → http://localhost:5173
+// Minimal local server for development.
 // - Serves only the folders the dashboard needs; never config/local.json.
 // - POST /api/brief forwards { prompt, summary } to the n8n webhook, adding the token
 //   from git-ignored config/local.json, so no secret ever reaches the browser.
@@ -46,7 +46,8 @@ function readBody(req) {
 
 const sameOrigin = (req) => {
   const origin = req.headers.origin;
-  return !origin || origin === `http://localhost:${PORT}` || origin === `http://127.0.0.1:${PORT}`;
+  if (!origin) return true;
+  try { return new URL(origin).host === req.headers.host; } catch { return false; }
 };
 
 async function handleBrief(req, res) {
@@ -88,7 +89,7 @@ async function handleBrief(req, res) {
 
 createServer(async (req, res) => {
   try {
-    let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let path = decodeURIComponent((req.url ?? '/').split('?')[0]);
     if (path === '/api/brief') return await handleBrief(req, res);
     if (path === '/' || path === '/index.html') path = '/public/index.html';
     const rel = normalize(path).replace(/^[/\\]+/, '');
@@ -105,5 +106,5 @@ createServer(async (req, res) => {
     if (!res.headersSent) res.writeHead(404, SECURITY_HEADERS).end('Not found');
   }
 }).listen(PORT, '127.0.0.1', () => {
-  console.log(`Dashboard running at http://localhost:${PORT}`);
+  console.log(`Dashboard running on port ${PORT}`);
 });

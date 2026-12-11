@@ -49,7 +49,7 @@ The numbers in the KPI and analytics rows are also checked automatically in `tes
 | Browser | Result |
 |---|---|
 | Chromium (desktop app browser pane): 1440 px, 800 px and 375 px mobile | ✓ no console errors, no sideways scrolling |
-| Chrome / Edge | Same Chromium engine, expected identical; open http://localhost:5173 to confirm |
+| Chrome / Edge | Same Chromium engine, expected identical; open the local dashboard to confirm |
 | Firefox | Not tested yet; the code uses only standard APIs (`fetch`, `<dialog>`, `crypto.subtle`, CSS grid) |
 
 ## US-15.13 — Understandable without the JSON (first screen, 1440 × 900)

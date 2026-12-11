@@ -1,6 +1,6 @@
 # Demo script (about 5 minutes)
 
-**Setup:** run `npm start` and open http://localhost:5173.
+**Setup:** run `npm start` and open the local dashboard.
 
 1. **Read the top of the page (30 s).** The banner says it in one sentence: "Running on solar + battery — mains failed 13h 35m ago (AC Supply Failure)." Under it: generator off · 2 active alarms · 10 issues to verify · updated 14:22, 13 min ago.
 2. **Headline cards (45 s).** Each card asks a question and answers it:

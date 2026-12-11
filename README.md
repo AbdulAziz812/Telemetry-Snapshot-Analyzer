@@ -11,7 +11,7 @@ A one-page dashboard for one DG + Solar telemetry snapshot. It has five telemetr
 You need Node 18 or newer. There are no dependencies to install.
 
 ```
-npm start              # http://localhost:5173
+npm start              # start the local dashboard
 npm test               # 37 tests: every rule, alarms, calculations, operator view, AI summary and coverage
 npm run check:secrets  # run before every push
 ```
@@ -51,7 +51,8 @@ Every card has the same parts: a question, a big answer, one line saying what it
 | `public/` | `index.html`; `styles/tokens.css` holds every colour from the reference design, `styles.css` the components |
 | `prompts/` | `operator-brief.txt`, the only copy of the agent's prompt |
 | `n8n/` | `workflow.json`, the agent, exported **without credentials** |
-| `scripts/` | `serve.mjs` (local server + `/api/brief` proxy), `check-secrets.mjs`, `test-webhook.mjs` |
+| `scripts/` | `serve.mjs` (local server), `check-secrets.mjs`, `test-webhook.mjs` |
+| `api/` | Vercel serverless endpoint for `/api/brief`; webhook credentials stay server-side |
 | `tests/` | `node:test` suites |
 | `docs/` | BRD, Scrum plan, **analysis note**, QA checklist, demo script, design reference and tokens |
 
@@ -60,7 +61,7 @@ Every card has the same parts: a question, a big answer, one line saying what it
 ```
 snapshot.json ─► load ─► validate ─► clean (rules.json) ─► alarms ─► calculate ─► UI
                                                    │
-                                                   └► buildSummary ─► POST /api/brief (local server adds token)
+                                                   └► buildSummary ─► POST /api/brief (server adds token)
                                                                       ─► n8n agent ─► brief ─► coverage check ─► UI
 ```
 
@@ -78,8 +79,8 @@ Webhook (Header Auth) → Validate request → Is valid?
   no  → 400 {error}
 ```
 
-- The browser sends `{prompt, summary}` to `/api/brief` on the local server.
-- The server checks that the prompt matches `prompts/operator-brief.txt` exactly. It then adds the token from git-ignored `config/local.json` and calls n8n.
+- The browser sends `{prompt, summary}` to `/api/brief`.
+- The server checks that the prompt matches `prompts/operator-brief.txt` exactly. It then adds the token from server-side configuration and calls n8n.
 - **The token never reaches the browser or the repo.**
 - Briefs are cached per snapshot in the browser, keyed by a hash of the prompt and the summary. **Regenerate** forces a new call, which uses one credit.
 
@@ -89,8 +90,20 @@ Webhook (Header Auth) → Validate request → Is valid?
 2. **Chat model** node: choose a credential. n8n's free OpenAI credits work, or add your own OpenAI key.
 3. **Webhook** node: set Header Auth with Name `X-Brief-Token` and a long random string as the Value.
 4. Save the workflow, set it to **Active**, and copy the **Production URL**.
-5. Copy `config/local.example.json` to `config/local.json`, then fill in `aiWebhookUrl` and `aiWebhookToken`.
+5. For local use, copy `config/local.example.json` to `config/local.json`, then fill in `aiWebhookUrl` and `aiWebhookToken`.
 6. Run `node scripts/test-webhook.mjs`. You should see `HTTP 200` and a brief.
+
+## Vercel deployment
+
+The repository includes `vercel.json` and `api/brief.js`, so the dashboard can deploy without running the local server. Add these server-only environment variables in the Vercel project:
+
+```text
+AI_WEBHOOK_URL
+AI_WEBHOOK_HEADER
+AI_WEBHOOK_TOKEN
+```
+
+Use the values from the private `.env` file or the n8n webhook configuration. Never commit `.env` or `config/local.json`; both are excluded from the deployment source and repository.
 
 ## Repository and handover
 
@@ -98,13 +111,11 @@ Webhook (Header Auth) → Validate request → Is valid?
 - **Commits:** every commit message starts with its story ID, for example `US-4.1: …`.
 - **Never committed:** `.env`, `config/local.json` and credentials. They are git-ignored, and `npm run check:secrets` scans the files and the full history.
 
-**To publish (the owner does this; nothing has been pushed):**
+**Repository handover:**
 
-1. On GitHub, create a **private** empty repository with no README.
-2. Run `npm run check:secrets`. It must pass.
-3. Connect the repo and push:
+1. Run `npm run check:secrets`. It must pass.
+2. Push the reviewed `main` branch:
    ```
-   git remote add origin https://github.com/<you>/<repo>.git
    git push -u origin main
    ```
-4. Under **Settings → Collaborators**, invite the reviewers.
+3. Under **Settings → Collaborators**, invite the reviewers.

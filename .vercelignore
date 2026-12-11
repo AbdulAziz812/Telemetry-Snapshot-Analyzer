@@ -1,0 +1,7 @@
+.env
+.env.*
+config/local.json
+telemetry-dashboard/
+preview/
+node_modules/
+.git/

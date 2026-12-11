@@ -1,5 +1,5 @@
 {
-  "aiWebhookUrl": "https://YOUR-WORKSPACE.app.n8n.cloud/webhook/operator-brief",
+  "aiWebhookUrl": "",
   "aiWebhookHeader": "X-Brief-Token",
   "aiWebhookToken": "REPLACE_ME"
 }

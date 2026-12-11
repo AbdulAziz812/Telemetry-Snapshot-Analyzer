@@ -70,7 +70,7 @@ A value keeps its worst status, and every other reason is kept too. Flagged valu
 
 ## AI brief
 
-- **What is sent:** the dashboard builds the cleaned summary in `src/ai/buildSummary.js`. It contains statuses and reasons only, never raw JSON. The summary and the prompt in `prompts/operator-brief.txt` go to the local server, which adds the token and calls the n8n agent (`gpt-4o-mini`).
+- **What is sent:** the dashboard builds the cleaned summary in `src/ai/buildSummary.js`. It contains statuses and reasons only, never raw JSON. The summary and the prompt in `prompts/operator-brief.txt` go to the server endpoint, which adds the token and calls the n8n agent (`gpt-4o-mini`).
 - **What comes back:** the agent returns three lists: *healthy*, *needs attention* and *do not trust*.
 - **Coverage check:** the page confirms the brief mentions every active alarm, the current power source and at least 2 untrusted values. These expectations come from the data, not from fixed text.
 
