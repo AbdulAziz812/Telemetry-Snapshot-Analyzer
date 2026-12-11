@@ -18,10 +18,21 @@ export function renderAlarms({ alarms }) {
       ))
     : [el('tr', {}, el('td', { colspan: head.length, class: 'empty' }, 'No active alarms'))];
 
+  const alerts = alarms.length
+    ? el('div', { class: 'alarm-list' }, alarms.map((a) => el('div', { class: 'alarm-item' },
+        el('strong', {}, a.threshold ?? 'Unnamed alarm'),
+        el('span', {}, `${a.type ?? 'Alarm'} · ${a.duration ?? 'duration unavailable'}`),
+      )))
+    : el('p', { class: 'empty' }, 'No active alarms');
+
   return el('div', { id: 'alarms' }, card('Active alarms', `${alarms.length} in this snapshot`,
-    el('div', { class: 'table-wrap' }, el('table', { class: 'tbl' },
-      el('thead', {}, el('tr', {}, head.map((h) => el('th', {}, h)))),
-      el('tbody', {}, body),
-    )),
+    alerts,
+    el('details', { class: 'alarm-details' },
+      el('summary', {}, 'View alarm details'),
+      el('div', { class: 'table-wrap' }, el('table', { class: 'tbl' },
+        el('thead', {}, el('tr', {}, head.map((h) => el('th', {}, h)))),
+        el('tbody', {}, body),
+      )),
+    ),
   ));
 }

@@ -339,10 +339,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .state-ok .status-icon { background: var(--tone-ok-bg); color: var(--tone-ok-fg); }
 .state-verify .status-icon { background: var(--tone-warn-bg); color: var(--tone-warn-fg); }
 .state-attention .status-icon { background: var(--tone-bad-bg); color: var(--tone-bad-fg); }
-.status-text { font-size: clamp(18px, 2vw, 24px); font-weight: var(--fw-semibold); color: var(--text-strong); line-height: 1.35; }
 .status-details { margin-top: 4px; color: var(--text-muted); font-size: var(--fs-small); }
-.status-action { margin-top: 10px; color: var(--text); font-size: var(--fs-body); line-height: 1.45; }
-.status-action strong { color: var(--text-strong); }
+.triage-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 12px; align-items: start; }
+.triage-label { display: block; color: var(--text-muted); font-size: var(--fs-small); margin-bottom: 3px; }
+.triage-grid strong { display: block; color: var(--text-strong); font-size: 17px; line-height: 1.25; }
+.triage-action { background: var(--primary-tint); border-radius: var(--radius-inner); padding: 8px 10px; }
 
 .op-grid { display: grid; gap: var(--gap); }
 .op-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -364,6 +365,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .card-details summary::after { content: "▾"; margin-left: 8px; }
 .card-details[open] summary::after { content: "▴"; }
 .detail-count { font-weight: 400; color: var(--text-faint); }
+.alarm-list { display: grid; gap: 7px; }
+.alarm-item { display: flex; justify-content: space-between; gap: 12px; padding: 9px 10px; border: 1px solid var(--border); border-left: 3px solid var(--tone-bad-fg); border-radius: var(--radius-inner); font-size: var(--fs-small); }
+.alarm-item strong { color: var(--tone-bad-fg); }
+.alarm-item span { color: var(--text-muted); }
+.alarm-details { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+.alarm-details summary { cursor: pointer; color: var(--text-muted); font-size: var(--fs-small); }
 .op-rows { margin-top: 8px; display: flex; flex-direction: column; }
 .op-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--border); font-size: var(--fs-small); }
 .op-row-label { color: var(--text-muted); flex: none; max-width: 45%; }
@@ -402,5 +409,6 @@ details.fold .card-head { justify-content: flex-end; }
   .group-head { display: block; }
   .group-description { margin-top: 4px; text-align: left; }
   .page-head { align-items: flex-start; }
-  .status-text { font-size: 18px; }
+  .triage-grid { grid-template-columns: 1fr; }
+  .status-details { grid-column: auto; }
 }

@@ -66,7 +66,8 @@ Companion to [BRD.md](BRD.md). Every story traces back to a BRD requirement and 
 | E13 | Repository and version control | Local git, safe ignores, story-linked commits, handover | FR-70…76 | 7 |
 | E14 | Visual design system | Colours and styling match the reference design via one tokens file | FR-80…83 | 6 |
 | E15 | Operator clarity and field alignment | Site understood at a glance without the JSON; fields shown exactly as the field map says | §6, FR-10…18 | 41 |
-| | | | **Total** | **170** |
+| E16 | UX reset and operator workflow | Reduce cognitive load; make the next decision obvious; preserve the five telemetry groups | FR-10…18, FR-35 | 16 |
+| | | | **Total** | **186** |
 
 ---
 
@@ -248,6 +249,36 @@ Source: owner's field map (5 groups + excluded fields) and review feedback that 
 | US-15.18 | As an operator, I want technical terms translated into plain language. | Node names, rule IDs, and telemetry codes are accompanied by human-readable labels; technical names remain available in Details or tooltips. | 2 | M | 4 |
 | US-15.19 | As a reviewer, I want detailed evidence without overwhelming the first screen. | Formulas, raw fields, rule IDs, and diagnostic explanations are placed in expandable Details sections; the first screen remains concise. | 2 | S | 4 |
 | US-15.20 | As an operator, I want navigation appropriate for a one-page dashboard. | Remove redundant sidebar section links, or reduce them to a compact optional jump menu; the page remains understandable through natural vertical order and headings. | 1 | S | 4 |
+
+---
+
+### E16 — UX reset and operator workflow
+
+These stories address the usability bugs found after the first compact pass. The goal is a calm triage surface, not a collection of visually equal cards.
+
+| ID | Story | Acceptance criteria | Pts | Pri | Sprint |
+|---|---|---|---|---|---|
+| US-16.1 | As an operator, I want a triage-first opening view. | The first viewport answers only: site state, what is wrong, what is affected, and what to do next; secondary metrics are below it. | 3 | M | 5 |
+| US-16.2 | As an operator, I want five calm group panels instead of many equal cards. | Each required group is one visual panel with a compact summary row and supporting rows; cards are used only for exceptional/high-priority items. | 3 | M | 5 |
+| US-16.3 | As an operator, I want the most important problem visually prioritized. | Attention and Verify states are ordered before healthy information; healthy values do not compete with alarms or actions. | 2 | M | 5 |
+| US-16.4 | As an operator, I want concise, consistent wording. | Replace question-heavy and diagnostic copy with short labels, plain-language values, and one explanation per issue; no sentence wraps awkwardly in normal desktop width. | 2 | M | 5 |
+| US-16.5 | As an operator, I want each fact shown once. | Remove duplicated alarm summary/table content and repeated status explanations; each group has one canonical place for its information. | 2 | M | 5 |
+| US-16.6 | As an operator, I want the same hierarchy on desktop and mobile. | At 1440px, 1024px, 768px, and 375px, the order, priority, and action remain clear with no oversized empty cards or horizontal scrolling. | 2 | M | 5 |
+| US-16.7 | As a reviewer, I want UX bugs recorded and prevented from returning. | Add a bug-focused QA checklist covering first-viewport comprehension, duplicated information, density, copy clarity, keyboard focus, and responsive layouts. | 2 | S | 5 |
+
+### UX bug log
+
+| ID | Bug | Severity | Status | Resolution target |
+|---|---|---|---|---|
+| BUG-16.1 | The page is visually fragmented into too many equally weighted cards. | High | Fixed in Option A | US-16.2 |
+| BUG-16.2 | Cards are oversized relative to the amount of information they contain. | High | Fixed in Option A | US-16.2, US-16.6 |
+| BUG-16.3 | The first screen does not establish a clear operator triage sequence. | High | Fixed in Option A | US-16.1, US-16.3 |
+| BUG-16.4 | Long question-style headings and diagnostic sentences are difficult to scan. | High | Fixed in Option A | US-16.4 |
+| BUG-16.5 | Alarm information appears both as a summary card and as a full table. | Medium | Fixed in Option A | US-16.5 |
+| BUG-16.6 | Healthy cards visually compete with active alarms and Verify states. | High | In progress | US-16.3 |
+| BUG-16.7 | The current layout has not been proven at all required desktop and mobile widths. | Medium | Open | US-16.6, US-16.7 |
+
+**UX direction:** redesign the surface around priority and decisions: one strong site-status strip, one action/impact block, five compact group panels, and deeper evidence behind progressive disclosure. Do not add more cards to solve this problem.
 
 ---
 

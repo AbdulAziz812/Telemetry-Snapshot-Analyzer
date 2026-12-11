@@ -4,8 +4,6 @@
 import { el, tonePill } from './dom.js';
 import { OPERATOR_STATE } from '../data/siteView.js';
 
-const ICON_TONE = { ok: 'c-green', verify: 'c-primary', nodata: 'c-muted', attention: 'c-pink' };
-
 export function statePill(state) {
   const s = OPERATOR_STATE[state] ?? OPERATOR_STATE.nodata;
   return tonePill(s.tone, s.text, s.icon);
@@ -15,10 +13,11 @@ export function renderStatusBanner(view) {
   const s = view.status;
   return el('section', { class: `status-banner state-${s.state}`, role: 'status', 'aria-label': 'Site status' },
     el('span', { class: 'status-icon', 'aria-hidden': 'true' }, OPERATOR_STATE[s.state]?.icon ?? '–'),
-    el('div', {},
-      el('p', { class: 'status-text' }, s.text),
+    el('div', { class: 'triage-grid' },
+      el('div', {}, el('span', { class: 'triage-label' }, 'Current power'), el('strong', {}, s.currentPower)),
+      el('div', {}, el('span', { class: 'triage-label' }, 'Main problem'), el('strong', {}, s.problem)),
+      el('div', { class: 'triage-action' }, el('span', { class: 'triage-label' }, 'Next action'), el('strong', {}, s.action)),
       el('p', { class: 'status-details' }, s.details.join(' · ')),
-      el('p', { class: 'status-action' }, el('strong', {}, 'Next action: '), s.action),
     ),
   );
 }
@@ -35,7 +34,6 @@ function rowNode(r) {
 export function renderCard(c, { compact = false } = {}) {
   const body = [
     el('div', { class: 'op-head' },
-      el('span', { class: `kpi-icon ${ICON_TONE[c.state] ?? 'c-muted'}`, 'aria-hidden': 'true' }, c.icon),
       el('h3', { class: 'op-title' }, c.title),
       statePill(c.state),
     ),

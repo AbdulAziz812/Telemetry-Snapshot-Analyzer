@@ -51,7 +51,7 @@ function render(model) {
       renderGroup(4, 'Fuel', 'How much fuel is reported, and can that reading be trusted?',
         el('div', { class: 'group-grid group-grid-1' }, renderCard(cards.fuel))),
       renderGroup(5, 'Active alarms', 'What needs operator attention right now?',
-        el('div', { class: 'group-grid group-grid-2' }, renderCard(cards['alarms-card']), renderAlarms(model))),
+        renderAlarms(model)),
       fold('brief', 'AI operator brief', 'Generating…', renderBriefLoading()),
       fold('quality', 'Data quality', `${model.view.toVerify} issues to verify · ${model.clean.issues.length} flagged values`, renderDataQuality(model)),
       fold('analytics', 'Data analytics', 'Formulas and cross-checks', renderAnalytics(model)),

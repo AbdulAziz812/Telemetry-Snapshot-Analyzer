@@ -64,7 +64,7 @@ export function buildSiteView(model) {
   // ---- headline cards
   const sourceText = calc.source.text ?? 'Unknown source';
   const powerCard = {
-    id: 'power-now', icon: '⚡', title: 'What powers the site?',
+    id: 'power-now', icon: '⚡', title: 'Power now',
     answer: calc.source.status === 'missing' ? 'No data' : sourceText,
     meaning: mainsDown ? 'Mains is down' : sourceHas('MP') ? 'On mains power' : null,
     state: calc.source.status === 'missing' ? 'nodata' : ['LOWBATT', 'SITEDOWN'].includes(sourceCode) ? 'attention' : toOperatorState(calc.source.status === 'unknown_code' ? 'unknown_code' : 'ok'),
@@ -79,7 +79,7 @@ export function buildSiteView(model) {
   const bamOff = num(g('node_bam_status')) === 0;
   const battRuntime = calc.kpis.battery;
   const batteryCard = {
-    id: 'battery', icon: '▮', title: 'Is the battery holding?',
+    id: 'battery', icon: '▮', title: 'Battery',
     answer: battDir ?? 'No data',
     meaning: [bi != null ? fmt(bi, 'A', 1) : null, battRuntime.status !== 'missing' ? `${battRuntime.text} on battery today` : null].filter(Boolean).join(' · ') || null,
     state: bi == null ? 'nodata' : toOperatorState(battI.status),
@@ -95,7 +95,7 @@ export function buildSiteView(model) {
   const fuelKpi = calc.kpis.fuel;
   const volBad = vol.status !== 'ok' && vol.status !== 'missing';
   const fuelCard = {
-    id: 'fuel', icon: '⛽', title: 'How much fuel is left?',
+    id: 'fuel', icon: '⛽', title: 'Fuel level',
     answer: num(vol) != null && num(cap) != null ? `${formatNumber(num(vol), 0)} / ${formatNumber(num(cap), 0)} L` : 'No data',
     meaning: num(vol) == null ? null : volBad ? 'Reading does not add up — check the tank' : `${fuelKpi.text} full`,
     state: num(vol) == null ? 'nodata' : toOperatorState(vol.status),
@@ -109,7 +109,7 @@ export function buildSiteView(model) {
 
   const severe = alarms.some((a) => a.severityTone === 'bad');
   const alarmCard = {
-    id: 'alarms-card', icon: '⚠', title: 'Any active alarms?',
+    id: 'alarms-card', icon: '⚠', title: 'Alarm summary',
     answer: alarms.length ? `${alarms.length} active` : 'None',
     meaning: alarms.length ? alarms.map((a) => a.threshold ?? 'Unnamed alarm').join(' · ') : 'Nothing raised by the site',
     state: alarms.length ? (severe ? 'attention' : 'attention') : 'ok',
@@ -126,7 +126,7 @@ export function buildSiteView(model) {
   const mpTodaySec = hmToSeconds(mpToday.value);
   const outages = num(g('no_outages'));
   const mainsCard = {
-    id: 'mains', icon: '🔌', title: 'Is mains power available?',
+    id: 'mains', icon: '🔌', title: 'Mains',
     answer: mainsDown ? 'Down' : mainsV.some((n) => n > 0) ? 'Available' : 'Unknown',
     meaning: mainsDown
       ? [mainsAlarm ? `Failed ${mainsAlarm.duration ?? ''} ago`.replace(/\s+ago$/, ' ago') : 'No voltage on any phase', mainsAlarm && mainsAllZero ? `agrees with ${mainsAlarm.threshold}` : null].filter(Boolean).join(' — ')
@@ -145,7 +145,7 @@ export function buildSiteView(model) {
   const engineZero = engine.length > 0 && engine.every((n) => n === 0 || n == null);
   const genRan = calc.kpis.genShare;
   const genCard = {
-    id: 'generator', icon: '⚙', title: 'Is the generator running?',
+    id: 'generator', icon: '⚙', title: 'Generator',
     answer: g('genset_state').status === 'missing' ? 'No data' : genOn ? 'Running' : 'Off',
     meaning: !genOn && sourceHas('GEN') ? 'Power source says generator, but the generator reports off'
       : !genOn && engineZero ? "Engine readings are 0 because it's off"
@@ -162,7 +162,7 @@ export function buildSiteView(model) {
   const comm = num(g('rectifier_solar_communicating'));
   const solarP = g('rectifier_solar_power');
   const solarCard = {
-    id: 'solar', icon: '☀', title: 'Is solar producing?',
+    id: 'solar', icon: '☀', title: 'Solar',
     answer: num(solarP) != null ? fmt(num(solarP), 'kW') : 'No data',
     meaning: inst != null && comm != null ? `${comm} of ${inst} strings communicating` : null,
     state: num(solarP) == null ? 'nodata' : worst(toOperatorState(solarP.status), comm != null && inst != null && comm < inst ? 'verify' : 'ok'),
@@ -183,7 +183,7 @@ export function buildSiteView(model) {
   const tenants = tenantI.map((v, i) => ({ i: i + 1, a: num(v), kw: num(tenantKw[i]) })).filter((t) => t.a != null && t.a !== 0);
   const du = ['du1_total_current', 'du2_total_current', 'du3_total_current'].map((p) => num(g(p)));
   const dcCard = {
-    id: 'dc', icon: '▤', title: 'Is the DC bus healthy?',
+    id: 'dc', icon: '▤', title: 'DC bus',
     answer: dcv != null ? fmt(dcv, 'V') : 'No data',
     meaning: margin == null ? null : margin >= 0 ? `${formatNumber(margin, 1)} V above the ${formatNumber(thr)} V low limit` : `${formatNumber(-margin, 1)} V below the ${formatNumber(thr)} V low limit`,
     state: dcv == null ? 'nodata' : margin != null && margin < 0 ? 'attention' : toOperatorState(dc.status),
@@ -200,7 +200,7 @@ export function buildSiteView(model) {
   const miss = num(g('data_miss_status'));
   const outage = num(g('site_outage_status'));
   const commCard = {
-    id: 'comms', icon: '◉', title: 'Is the site talking to us?',
+    id: 'comms', icon: '◉', title: 'Site connection',
     answer: nodeKnown.length ? `${nodeKnown.length - nodeOffline.length} of ${NODES.length} online` : 'No data',
     meaning: nodeOffline.length ? `${nodeOffline.map((k) => SHORT_NODE[k]).join(', ')} offline` : nodeKnown.length ? 'All nodes online' : null,
     state: worst(nodeOffline.length ? 'verify' : 'ok', miss === 1 ? 'verify' : 'ok', commMeta.tone === 'bad' ? 'attention' : 'ok'),
@@ -218,7 +218,7 @@ export function buildSiteView(model) {
   const unmatched = raised.filter((s) => s.v.status !== 'ok');
   const clear = sensors.filter((s) => num(s.v) === 0);
   const sensorCard = {
-    id: 'sensors', icon: '⛨', title: 'Any security sensors raised?',
+    id: 'sensors', icon: '⛨', title: 'Security sensors',
     answer: !sensors.length ? 'No data' : raised.length ? `${raised.length} raised` : 'All clear',
     meaning: raised.length ? `${raised.map((s) => s.name).join(', ')} read 1${unmatched.length ? ' — meaning undocumented, not in the alarm list' : ''}` : null,
     state: !sensors.length ? 'nodata' : raised.length ? 'verify' : 'ok',
@@ -256,8 +256,16 @@ export function buildSiteView(model) {
     c.state = worst(c.state, ...c.rows.map((r) => (r.state === 'verify' || r.state === 'attention' ? r.state : 'ok')));
   }
 
+  const problem = mainsAlarm
+    ? `${mainsAlarm.threshold} · ${mainsAlarm.duration ?? 'active'}`
+    : mainsDown
+      ? 'Mains is down'
+      : alarms.length
+        ? `${alarms.length} active alarm${alarms.length === 1 ? '' : 's'}`
+        : 'No active problem';
+
   return {
-    status: { text: headline, details, state: headlineState, action },
+    status: { text: headline, details, state: headlineState, action, currentPower: sourceText, problem },
     toVerify: toVerify.length,
     problems: toVerify,
     headline: [powerCard, batteryCard, fuelCard, alarmCard],
