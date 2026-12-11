@@ -24,4 +24,4 @@ Thumbs.db
 telemetry-dashboard/
 
 # Claude local settings
-.claude/settings.local.json
+.claude/
