@@ -1,5 +1,6 @@
 // Entry point. One-way flow: load → validate → clean (+ rules) → alarms → calculate → render.
 
+import { inject } from '@vercel/analytics';
 import { loadConfig, loadSnapshot } from './data/load.js';
 import { cleanSnapshot } from './data/clean.js';
 import { parseAlarms } from './data/alarms.js';
@@ -14,6 +15,9 @@ import { getBrief } from './ai/getBrief.js';
 import { completeBrief } from './ai/readBrief.js';
 import { openLoadDialog, pickJsonFile, toast } from './ui/loadDialog.js';
 import { runPipeline, countUp } from './ui/pipeline.js';
+
+// Initialize Vercel Web Analytics
+inject();
 
 const root = document.getElementById('app');
 
