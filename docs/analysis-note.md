@@ -33,7 +33,7 @@ Flagged values keep their worst status and reason, are tagged in plain words (Lo
 
 ## AI brief
 
-The cleaned summary (statuses and reasons, never raw JSON) and `prompts/operator-brief.txt` go to `/api/brief`, which adds the token from environment variables and calls the n8n agent (`gpt-4o-mini`). It returns *healthy*, *needs attention* and *do not trust*. Each answer must name every alarm, the power source and at least 2 untrusted values; otherwise it is retried once and never cached. If n8n fails, the automatic checks are shown (saved brief for the sample).
+The cleaned summary (statuses and reasons, never raw JSON) and `prompts/operator-brief.txt` go to `/api/brief`, which adds the token from environment variables and calls the n8n agent (`gpt-4o-mini`). It returns *healthy*, *needs attention* and *do not trust*. Each answer must name every alarm, the power source and at least 2 untrusted values; otherwise it is retried once and never cached. Every visit and import calls n8n; if it fails, the browser's last good brief for that snapshot is shown, else the saved sample brief, else the automatic checks.
 
 ## Limits
 

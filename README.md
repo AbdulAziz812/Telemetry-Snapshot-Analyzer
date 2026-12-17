@@ -13,7 +13,7 @@ You need Node 18 or newer. There are no dependencies to install.
 
 ```
 npm start              # start the local dashboard
-npm test               # 50 tests: every rule, alarms, calculations, overview, AI replies, coverage and retry
+npm test               # 51 tests: every rule, alarms, calculations, overview, AI replies, coverage and retry
 npm run check:secrets  # run before every push
 ```
 
@@ -81,7 +81,7 @@ Webhook (Header Auth) → Validate request → Is valid?
 - The server checks that the prompt matches `prompts/operator-brief.txt` exactly. It then adds the token from server-side configuration and calls n8n.
 - **The token never reaches the browser or the repo.**
 - Every answer goes through the coverage check (every alarm named, power source, at least 2 untrusted values). A failing answer or an n8n 502 is retried once.
-- Only answers that pass are cached in the browser, keyed by a hash of the prompt and the summary. Imports always call n8n again; opening the page reuses a cached answer.
+- Only answers that pass are cached in the browser, keyed by a hash of the prompt and the summary. Every load calls n8n again (opening the page and every import); the cached answer is used only if n8n fails.
 - If a problem group is still empty, it is filled from the automatic checks and labelled on the page.
 
 **Setup (done once by the owner):**

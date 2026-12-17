@@ -110,3 +110,32 @@ test('getBrief retries once when the AI misses known problems and never caches t
   assert.equal(bad.result.coverage.ok, false);
   assert.equal(store.size, 0); // an answer that misses alarms is never cached
 });
+
+test('getBrief always asks n8n when forced and falls back to the last good brief when n8n fails (US-16.26)', async () => {
+  const { getBrief } = await import('../src/ai/getBrief.js');
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  const summary = { alarms: [{ threshold: 'Generator Running' }], power: { currentSource: { value: 'Generator' } }, notTrusted: [{ status: 'invalid' }, { status: 'untrusted' }] };
+  const good = { healthy: ['Generator is running'], needs_attention: ['Generator Running alarm for 2h'], do_not_trust: ['Fuel sensor', 'Power meter'] };
+  let calls = 0;
+  const stub = (status, brief) => {
+    globalThis.fetch = async (url) => {
+      if (String(url).endsWith('.txt')) return new Response('prompt text');
+      if (String(url).endsWith('.json')) return new Response('{}', { status: 404 });
+      calls++;
+      return new Response(JSON.stringify(brief ? { brief } : { error: 'Bad gateway' }), { status });
+    };
+  };
+  stub(200, good);
+  await getBrief(summary, { force: true });
+  const again = await getBrief(summary, { force: true });
+  assert.equal(calls, 2); // a cached brief does not stop the second call
+  assert.equal(again.source, 'live');
+
+  calls = 0;
+  stub(502);
+  const down = await getBrief(summary, { force: true });
+  assert.equal(calls, 2); // one retry on a gateway error
+  assert.equal(down.source, 'cache');
+  assert.deepEqual(down.brief, good);
+});

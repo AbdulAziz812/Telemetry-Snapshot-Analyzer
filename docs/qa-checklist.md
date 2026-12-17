@@ -55,7 +55,7 @@ The numbers in the KPI and analytics rows are also checked automatically in `tes
 | All-good values | `tests`: nodes online, valid temperatures and cells | 0 invalid values |
 | Zero alarms | `tests`: `parseAlarms([])` | "No active alarms" |
 | Wrong shape / broken JSON / `{}` | Import → Paste JSON | Rejected with a message (old data stays) / empty state |
-| Each DQ rule on and off, overview cards and details, AI summary, coverage, retry | `npm test` | 50 tests pass |
+| Each DQ rule on and off, overview cards and details, AI summary, coverage, retry | `npm test` | 51 tests pass |
 | Live AI on changed data | `tests/fixtures/modified-snapshot.json` via `test-webhook.mjs` and Import | Brief names High Temperature, Door Open and Generator; coverage passes (US-12.8) |
 | Live AI on a brand-new snapshot (12 Dec 2026) | Pine Valley — PV-207 pasted on the Vercel site | HTTP 200; brief names Generator Running, Battery Low Voltage, Door Open and 4 untrusted readings; coverage passes (US-16.25) |
 | AI answer that misses alarms | `tests/ai.test.js` (mocked n8n) | Retried once; never cached; empty groups filled from the automatic checks |

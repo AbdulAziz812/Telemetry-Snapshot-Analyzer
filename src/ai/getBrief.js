@@ -86,6 +86,10 @@ export async function getBrief(summary, { force = false } = {}) {
   }
   if (partial) return partial; // shown, with empty groups filled from the automatic checks, but not cached
 
+  // n8n failed: fall back to this browser's last good answer for the same snapshot, then the saved sample brief.
+  const cached = readCache(key);
+  if (cached && isBrief(cached.brief) && checkCoverage(cached.brief, summary).ok) return { ...cached, source: 'cache', key, liveError };
+
   const saved = await savedBrief(key);
   if (saved) return { brief: saved.brief, generatedAt: saved.generatedAt, source: 'saved', key, liveError };
 

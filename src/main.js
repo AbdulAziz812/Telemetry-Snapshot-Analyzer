@@ -82,8 +82,8 @@ async function loadAi(model, pending) {
 /** Imported JSON: show read → clean → analytics → AI agent in an overlay over the current page,
  *  then swap in the whole dashboard at once (AI summary included) and announce what changed. */
 async function renderImported(model, { force = true, kicker, note } = {}) {
-  // Every import asks the n8n workflow again (force skips the browser cache of earlier answers);
-  // start-up loads may reuse this browser's earlier answer for the same snapshot.
+  // Every load (start-up and import) asks the n8n workflow again; force skips the browser cache,
+  // which is then only a fallback when n8n fails (US-16.26).
   const brief = getBrief(buildSummary(model), { force });
   brief.catch(() => {}); // handled in runPipeline
   const { ai, close } = await runPipeline(model, brief, { kicker });
@@ -142,7 +142,7 @@ async function showSample(note = 'Showing the Harbor Ridge — HR-104 sample (us
   try {
     const { data } = await loadSnapshot();
     const result = show(data, { source: 'Harbor Ridge sample', loadedAt: new Date() },
-      { animate: true, force: false, kicker: 'Loading the sample snapshot', note });
+      { animate: true, kicker: 'Loading the sample snapshot', note });
     return result.ok;
   } catch (err) {
     console.error(err);
@@ -165,7 +165,7 @@ async function start() {
   const last = readLast();
   if (last?.data) {
     const result = show(last.data, { source: `${last.source} (saved)`, loadedAt: new Date(last.savedAt) },
-      { animate: true, force: false, kicker: 'Loading your last snapshot', note: 'Your last snapshot is back' });
+      { animate: true, kicker: 'Loading your last snapshot', note: 'Your last snapshot is back' });
     if (result.ok) return;
     clearLast(); // saved copy no longer passes the rules
   }

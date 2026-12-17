@@ -283,6 +283,7 @@ These stories address the usability bugs found after the first compact pass. The
 | US-16.23 | As a reviewer, I want the pipeline animation on every load, not only on import. | The Harbor Ridge sample and a saved snapshot open through the same read → clean → analytics → AI overlay (kicker says which), then the dashboard appears at once with a summary toast; start-up reuses this browser's earlier AI answer, imports always ask n8n. | 2 | S | 5 |
 | US-16.24 | As an operator, I want problems shown even when the AI leaves them out. | If the n8n brief returns an empty "Problems to act on now" or "Readings you can't rely on" while the automatic checks found items, those items are shown there with a note that the AI left the group empty. | 2 | M | 5 |
 | US-16.25 | As an operator, I want an AI brief that always covers the alarms and bad readings. | Each answer is checked with the coverage check (every alarm named, ≥ 2 untrusted values); a failing answer or a gateway 502 is retried once; only answers that pass are cached, and a cached answer that fails is ignored; prompt says the problem groups must not be empty when alarms or non-ok readings exist; workflow temperature 0. | 2 | M | 5 |
+| US-16.26 | As an operator, I want every visit to ask the AI for a fresh brief. | Opening the page (sample or saved snapshot) calls n8n like an import; the browser's last good brief for the same snapshot is used only when n8n fails, then the saved sample brief, then the automatic checks. | 1 | M | 5 |
 
 ### UX bug log
 
@@ -302,6 +303,7 @@ These stories address the usability bugs found after the first compact pass. The
 | BUG-16.12 | A first-time reviewer saw an empty page instead of Harbor Ridge. | High | Fixed | US-16.17 |
 | BUG-16.13 | A new snapshot (3 alarms, offline devices) got an AI brief with empty problem groups, so the page said "Nothing to report". | High | Fixed | US-16.24 |
 | BUG-16.14 | The loading animation ran only on import, not on the default or saved snapshot. | Low | Fixed | US-16.23 |
+| BUG-16.17 | Opening the page reused the browser's saved brief, so n8n was not called on repeat visits. | Medium | Fixed | US-16.26 |
 | BUG-16.15 | n8n occasionally returned empty problem lists, and that answer was cached and shown again on every load. | High | Fixed | US-16.25 |
 | BUG-16.16 | n8n Cloud intermittently answers "502 Bad gateway" (seen 4 times in 12 calls on 12 Dec). | Medium | Mitigated (one retry); root cause on the n8n instance | US-16.25 |
 
@@ -339,10 +341,10 @@ US-15.1 … US-15.15
 
 **Review demo:** 5-question test passes; field map ticked group by group; excluded fields absent from UI and AI summary.
 
-### Sprint 5 — Redesign, import pipeline and deployment (51 pts)
+### Sprint 5 — Redesign, import pipeline and deployment (52 pts)
 **Goal:** a reviewer opens the deployed link, sees Harbor Ridge at once, reads a plain AI summary, checks every number in the details windows, and can import other snapshots through a visible pipeline.
 
-US-16.1 … US-16.25
+US-16.1 … US-16.26
 
 **Review demo:** open the Vercel link → Harbor Ridge with AI summary → card details (alarm IDs, "Old timestamp") → import a test snapshot → pipeline overlay → new summary; refresh keeps it; clear returns to Harbor Ridge.
 
@@ -383,7 +385,7 @@ US-16.1 … US-16.25
 | Single snapshot; say when a trend cannot be computed | US-6.6 |
 | Owner's request: match the reference design's colours and styling | US-14.1, US-14.2, US-14.3, US-14.4 |
 | Owner's field map and "understand without the JSON" | US-15.1 … US-15.15 |
-| Owner's redesign, themes, import pipeline and deployment | US-16.1 … US-16.25 |
+| Owner's redesign, themes, import pipeline and deployment | US-16.1 … US-16.26 |
 
 **Result:** every line of the brief maps to at least one story.
 

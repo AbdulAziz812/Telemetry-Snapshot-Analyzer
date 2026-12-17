@@ -62,7 +62,7 @@ Card layout with a status sentence (US-15.15, US-15.1). The view is organized in
 
 ## Sprint 5 — redesign, import pipeline and deployment (E16)
 
-Triage-first overview with plain titles and status words, donut and gauge charts, details windows with problems first (US-16.1 … US-16.12). Light and dark themes (US-16.13). Visible pipeline on every load and import (US-16.14, US-16.23). Every import calls n8n; last snapshot kept; Harbor Ridge by default (US-16.15 … US-16.17). All alarm fields and "Old timestamp" (US-16.18, US-16.19). Environment variables, test snapshots, plain-word prompt (US-16.20 … US-16.22). Vercel deployment (US-16.8). AI completeness: fill empty groups, coverage check with retry (US-16.24, US-16.25).
+Triage-first overview with plain titles and status words, donut and gauge charts, details windows with problems first (US-16.1 … US-16.12). Light and dark themes (US-16.13). Visible pipeline on every load and import (US-16.14, US-16.23). Every load and import calls n8n (US-16.26); last snapshot kept; Harbor Ridge by default (US-16.15 … US-16.17). All alarm fields and "Old timestamp" (US-16.18, US-16.19). Environment variables, test snapshots, plain-word prompt (US-16.20 … US-16.22). Vercel deployment (US-16.8). AI completeness: fill empty groups, coverage check with retry (US-16.24, US-16.25).
 
 ## Open items
 
